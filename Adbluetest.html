@@ -1485,6 +1485,10 @@
       background: var(--bg-row-alt);
     }
 
+    .dt tbody tr.certif-row-highlight td {
+      background: #fffbeb !important;
+    }
+
     .dt tbody tr:hover td {
       background: var(--bg-row-hover);
     }
@@ -4274,7 +4278,7 @@
   <div id="sending-overlay" class="">
 
     <div class="lo-ring"></div>
-    <div class="lo-lbl" id="lo-lbl">Sending Values …</div>
+    <div class="lo-lbl" id="lo-lbl">Envoi des données en cours. Veuillez patienter…</div>
     <div class="lo-dot-row">
       <div class="lo-dot"></div>
       <div class="lo-dot"></div>
@@ -4581,6 +4585,7 @@
               <div class="pg-h1">Vue d'ensemble</div>
               <div class="pg-sub">Synthèse données labo — Réacteur Baie B · Actualisation auto 10 s</div>
             </div>
+            
             <!--div class="pi-lbl">PLANT\LAB\UNIT-03</div-->
           </div>
           <div class="refresh-bar-wrap">
@@ -4660,6 +4665,13 @@
               <div class="pg-h1">Saisie de données laboratoire</div>
               <div class="pg-sub">Enregistrement mesures → PI Historian</div>
             </div>
+            <button class="btn btn-ghost" type="button" style="align-self:flex-start" onclick="resetEntryPage(this)">Effacer
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6H5H21" />
+                <path d="M19 6V20C19 21.1 18.1 22 17 22H7
+C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14 11V17" />
+              </svg>
+            </button>
             <!-- <div class="pi-lbl">SOP-LAB-042 · ISO 9001:2015</div> -->
           </div>
 
@@ -4701,13 +4713,13 @@
                   <div class="fg">
                     <div class="fg-row"><label class="fg-lbl">Date <span class="fg-req">*</span></label><span
                         class="fg-tag">DATE-001</span></div>
-                    <input type="date" class="fc" id="f-date" oninput="onDateChange()">
+                    <input type="date" class="fc" id="f-date" oninput="onDateChange()" onkeydown="return false" onpaste="return false" ondrop="return false">
                     <div class="fg-err" id="err-date">Date requise.</div>
                   </div>
                   <div class="fg">
                     <div class="fg-row"><label class="fg-lbl">Heure <span class="fg-req">*</span></label><span
                         class="fg-tag">TIME-001</span></div>
-                    <input type="time" class="fc" id="f-time" step="1">
+                    <input type="time" class="fc" id="f-time" step="1" onkeydown="return false" onpaste="return false" ondrop="return false">
                     <div class="fg-err" id="err-time">Heure requise.</div>
                   </div>
                   <div class="fg">
@@ -5236,6 +5248,8 @@
 
             <!-- Cert: Close button (hidden in print) -->
             <div id="cert-close-row" style="display:flex;justify-content:flex-end;margin-bottom:20px">
+              <label for="cert-type-select" style="align-self:center;margin-right:8px;font-size:11px">Certificat Type:</label>
+              <select class="fc" id="cert-type-select" style="width:auto;max-width:260px;margin-right:auto" onchange="exportCert(this.value)"></select>
               <button class="btn btn-ghost" onclick="closeCert()" style="font-size:11px">
                 ✕ Fermer et retourner
               </button>
@@ -5260,78 +5274,31 @@
                   </div>
                   <div style="text-align:left">
                     <div style="font-size:14px;font-weight:700;color:#0f172a">Yara France</div>
-                    <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px">Usine du Havre
+                    <div style="font-size:14px;font-weight:700;color:#0f172a">France</div>
+                    <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px">Le Havre Plant
                     </div>
                     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px">
                       <i><b>Laboratory</b></i>
                     </div>
                   </div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#1a2535;letter-spacing:-1px" id="cert-title">CERTIFICAT D'ANALYSE</div>
+                <div style="font-size:28px;font-weight:800;color:#1a2535;letter-spacing:-1px" id="cert-title">Analysis Certificate</div>
                 <div style="font-size:11px;color:#64748b;margin-top:4px;font-family:monospace">Certificate of Analysis
                 </div>
                 <div
                   style="display:inline-block;margin-top:10px;padding:4px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;font-size:12px;font-weight:700;color:#15803d">
-                  ✓ APPROUVÉ — CONFORME
+                  ✓ APPROVED — COMPLIANT
                 </div>
               </div>
 
-              <!-- Identification block -->
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
-                <div>
+              <!-- Metadata fields are supplied by the selected product in AF. -->
+              <div style="margin-bottom:28px">
                   <div
                     style="font-size:9px;text-transform:uppercase;letter-spacing:1.3px;color:#94a3b8;font-weight:700;margin-bottom:10px">
-                    Identification Lot</div>
+                  Lot Identification</div>
                   <table style="width:100%;border-collapse:collapse;font-size:12px">
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b;width:140px">N° Lot</td>
-                      <td style="font-family:monospace;font-weight:700;color:#0f172a" id="cert-lot">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Date d'analyse</td>
-                      <td style="font-family:monospace" id="cert-date">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Heure</td>
-                      <td style="font-family:monospace" id="cert-time">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Opérateur</td>
-                      <td style="font-family:monospace" id="cert-op">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Code Produit</td>
-                      <td style="font-family:monospace" id="cert-prodcode">—</td>
-                    </tr>
+                  <tbody id="cert-metadata-body"><!-- populated by JS --></tbody>
                   </table>
-                </div>
-                <div>
-                  <div
-                    style="font-size:9px;text-transform:uppercase;letter-spacing:1.3px;color:#94a3b8;font-weight:700;margin-bottom:10px">
-                    Transport &amp; Logistique</div>
-                  <table style="width:100%;border-collapse:collapse;font-size:12px">
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b;width:140px">Mode stockage</td>
-                      <td style="font-family:monospace" id="cert-bac">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Concentration</td>
-                      <td style="font-family:monospace" id="cert-conc">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Navire/Vessel</td>
-                      <td style="font-family:monospace" id="cert-vessel">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">Tonnage</td>
-                      <td style="font-family:monospace" id="cert-tonnage">—</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:5px 0;color:#64748b">N° Commande</td>
-                      <td style="font-family:monospace" id="cert-order">—</td>
-                    </tr>
-                  </table>
-                </div>
               </div>
 
               <!-- ICP results table -->
@@ -5344,50 +5311,32 @@
                     <tr style="background:#f1f5f9">
                       <th
                         style="padding:8px 10px;text-align:left;border-bottom:2px solid #e2e8f0;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b">
-                        Élément</th>
+                        Element</th>
                       
                       <th
                         style="padding:8px 10px;text-align:center;border-bottom:2px solid #e2e8f0;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b">
-                        Valeur</th>
+                        Value</th>
                       <th
                         style="padding:8px 10px;text-align:center;border-bottom:2px solid #e2e8f0;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b">
-                        Unité de mesure</th>
+                        Unit of Measure</th>
                       <th
                         style="padding:8px 10px;text-align:center;border-bottom:2px solid #e2e8f0;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b">
                         Limits</th>
-                      <th
-                        style="padding:8px 10px;text-align:center;border-bottom:2px solid #e2e8f0;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b">
-                        Target</th>
                     </tr>
                   </thead>
                   <tbody id="cert-icp-body"><!-- populated by JS --></tbody>
                 </table>
               </div>
 
-              <!-- Signature block -->
+              <!-- Electronic authorization -->
               <div
-                style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:36px;padding-top:24px;border-top:1px solid #e2e8f0">
-                <div style="text-align:center">
-                  <div style="height:48px;border-bottom:1px solid #94a3b8;margin-bottom:6px"></div>
-                  <div style="font-size:10px;color:#64748b">Analyste responsable</div>
-                  <div style="font-size:9px;color:#94a3b8;font-family:monospace" id="cert-analyst-sig">—</div>
-                </div>
-                <div style="text-align:center">
-                  <div style="height:48px;border-bottom:1px solid #94a3b8;margin-bottom:6px"></div>
-                  <div style="font-size:10px;color:#64748b">Laboratory Supervisor</div>
-                  <div style="font-size:9px;color:#94a3b8">F. DE POILLY</div>
-                </div>
-                <div style="text-align:center">
-                  <div style="height:48px;border-bottom:1px solid #94a3b8;margin-bottom:6px"></div>
-                  <div style="font-size:10px;color:#64748b">Date de validation</div>
-                  <div style="font-size:9px;color:#94a3b8;font-family:monospace" id="cert-sign-date">—</div>
-                </div>
+                style="margin-top:36px;padding-top:24px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;color:#64748b">
+                This certificate was created electronically and has been verified and authorized.
               </div>
 
               <!-- Footer -->
               <div
-                style="margin-top:28px;padding-top:16px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
-                <div style="font-size:9px;color:#94a3b8;font-family:monospace">AVEVA PI</div>
+                style="margin-top:28px;padding-top:16px;border-top:1px dashed #e2e8f0;display:flex;justify-content:flex-end;align-items:center">
                 <div style="font-size:9px;color:#94a3b8;font-family:monospace" id="cert-print-ts">—</div>
               </div>
             </div>
@@ -5411,7 +5360,7 @@
     <button class="cfg-tab" onclick="cfgTab('limits',this)">⚠ Limites</button>
     <button class="cfg-tab" onclick="cfgTab('required',this)">* Champs obligatoires</button>
     <button class="cfg-tab" onclick="cfgTab('histo-columns',this)">Histo Table Columns</button>
-    <button class="cfg-tab" onclick="cfgTab('certif-columns',this)">Certif Table Columns</button>
+    <button class="cfg-tab" onclick="cfgTab('certif-columns',this)">Configuration des certificats</button>
     <button class="cfg-tab" onclick="cfgTab('diag',this)">◎ Diagnostics</button>
     
   </div>
@@ -5609,42 +5558,45 @@
   </div>
   </div><!-- /cfg-histo-columns -->
 
-  <!-- Tab Certif Table Columns: writes the Boolean InclusCertif AF attribute. -->
-  <div class="cfg-panel" id="cfg-certif-columns">
-    <!-- Certif Table Columns: values are read from, and saved to, each parameter's
-         Boolean PI AF attribute named "InclusCertif". -->
+  <!-- Certificate matrix: columns follow the product's Certificate AF array. -->
+  <div class="cfg-panel" id="cfg-certif-columns" style="position:relative;min-height:180px" aria-busy="false">
+    <div class="entry-form-loading" id="certif-columns-loading" style="inset:0" role="status" aria-live="polite" aria-hidden="true">
+      <div class="lo-ring" aria-hidden="true"></div><span>Chargement des données…</span>
+    </div>
     <div class="card">
       <div class="card-hdr">
         <span class="card-title">① Sélectionner un formulaire</span>
-        <button class="cfg-btn-sm" onclick="initCertifTableColumnsPage()">Refresh</button>
+        <button class="cfg-btn-sm" id="certif-columns-refresh" onclick="refreshCertifTableColumns()">Actualiser</button>
       </div>
       <select class="fc" id="certif-columns-form-select" onchange="selectCertifTableColumnsForm(this.value)" style="max-width:460px;font-size:13px;height:42px">
-        <option value="">-- Select a form --</option>
+        <option value="">-- Sélectionner un formulaire --</option>
       </select>
     </div>
     <div class="card" id="certif-columns-section" style="display:none;margin-top:16px">
       <div class="card-hdr">
-        <span class="card-title"><span id="certif-columns-form-title">--</span> - <span id="certif-columns-count">0</span> field(s)</span>
+        <span class="card-title"><span id="certif-columns-form-title">--</span> - <span id="certif-columns-count">0 champ(s)</span></span>
         <span id="certif-columns-save-status" style="font-size:11px;color:var(--text-muted)"></span>
+        <button class="cfg-btn-sm" id="certif-columns-add" style="margin-left:auto" onclick="addCertifCertificate()">Add a Certificate</button>
       </div>
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:11px;color:#1e40af">
-        Choose <strong>True</strong> to include a field in the certification table, or <strong>False</strong> to exclude it. Changes are saved in the field's PI AF <strong>InclusCertif</strong> attribute.
+        Cochez la colonne du certificat pour inclure le champ. Les positions absentes ou nulles sont exclues.
+        Le <strong>libellé du certificat</strong> est rédigé en anglais et commun à tous les types de certificats.
+        Cliquez sur Add a Certificate pour ajouter un certificat ; utilisez − dans son en-tête pour le supprimer avec ses positions AF.
+        Les ordres commencent à 1 et sont indépendants pour les métadonnées et les analyses de chaque certificat.
+        Cocher, décocher ou déplacer un champ réorganise sa catégorie. Les modifications d’ordre liées sont enregistrées ensemble.
+      </div>
+      <div id="certif-columns-config-status" role="status" style="font-size:12px;margin-bottom:12px"></div>
+      <div id="certif-columns-recovery" role="alert" style="display:none;margin-bottom:12px;padding:12px;background:#fff7ed;border:1px solid #fdba74">
+        <span id="certif-columns-recovery-message"></span>
+        <button class="cfg-btn-sm" id="certif-columns-restore" onclick="restoreCertifConfiguration()">Rétablir la configuration précédente</button>
       </div>
       <div class="tbl-scroll-wrap"><table class="dt" style="font-size:12px;width:100%">
-        <thead><tr>
-          <th style="width:36px;text-align:center">
-            <input type="checkbox" title="Tout sélectionner / désélectionner" style="width:15px;height:15px;cursor:pointer" onchange="cfgToggleAllCertif(this.checked)">
-          </th>
-          <th>Section</th>
-          <th>Element</th>
-          <th style="width:240px">Name In Certificate</th>
-          <th style="width:180px">Included In Certif Table</th>
-        </tr></thead>
+        <thead><tr id="certif-columns-head"></tr></thead>
         <tbody id="certif-columns-body"></tbody>
       </table></div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center">
-        <button class="btn btn-primary" style="padding:9px 20px" onclick="saveCertifTableColumns()">Save changes</button>
-        <span style="font-size:11px;color:var(--text-muted)">Only changed values are written to PI AF.</span>
+        <button class="btn btn-primary" id="certif-columns-save" style="padding:9px 20px" onclick="saveCertifTableColumns()">Enregistrer les modifications</button>
+        <span style="font-size:11px;color:var(--text-muted)">Seuls les attributs modifiés sont enregistrés. Si des lignes sont sélectionnées, seules celles-ci sont enregistrées.</span>
       </div>
     </div>
   </div><!-- /cfg-certif-columns -->
@@ -5710,7 +5662,7 @@
 
     // Label displayed in the breadcrumb when the Histo Table Columns page opens.
     PAGE_LABELS['histo-table-columns'] = 'Histo Table Columns';
-    PAGE_LABELS['certif-table-columns'] = 'Certif Table Columns';
+    PAGE_LABELS['certif-table-columns'] = 'Configuration des certificats';
 
     function toggleUnit(header) {
 
@@ -6222,7 +6174,9 @@ async function GetSecurityAccess() {
         document.getElementById("sending-partial-success-overlay").classList.remove("show");
     }
 
-    function showSendingOverlay() {
+    function showSendingOverlay(message) {
+        const label = document.getElementById('lo-lbl');
+        if (label) label.textContent = message || 'Envoi des donn\u00e9es en cours. Veuillez patienter\u2026';
         document.getElementById("sending-overlay").classList.add("show");
     }
 
@@ -6760,6 +6714,9 @@ async function GetSecurityAccess() {
             nav(`history-${formName}`, instance);
             APP.currentForm = formName;
             APP.currentUnit = unitName;
+                saveLogs(null, unitName, formName, APP.username || '', 'Access',
+                  `This user has accessed ${formName} history page`)
+                  .catch(error => console.error(`Unable to save history access log for ${formName}:`, error));
                 if (page) setHistoryPageLoading(page, true);
                 if (page) setHistoryTableLoading(page, true);
                 await waitForHistoryOverlayPaint();
@@ -7009,7 +6966,7 @@ async function GetSecurityAccess() {
             Date <span class="fg-req">*</span>
           </label>
 
-          <span class="fg-tag">DATE-001</span>
+          <span class="fg-tag">jj-mm-aaaa</span>
         </div>
 
         <input
@@ -7017,7 +6974,7 @@ async function GetSecurityAccess() {
           class="fc"
           id="f-date"
           oninput="onDateChange()"
-        >
+          onkeydown="return false" onpaste="return false" ondrop="return false">
 
         <div class="fg-err" id="err-date">
           Date requise.
@@ -7030,7 +6987,7 @@ async function GetSecurityAccess() {
             Heure <span class="fg-req">*</span>
           </label>
 
-          <span class="fg-tag">TIME-001</span>
+          <span class="fg-tag">hh:mm:ss</span>
         </div>
 
         <input
@@ -7038,7 +6995,7 @@ async function GetSecurityAccess() {
           class="fc"
           id="f-time"
           step="1"
-        >
+          onkeydown="return false" onpaste="return false" ondrop="return false">
 
         <div class="fg-err" id="err-time">
           Heure requise.
@@ -7959,7 +7916,7 @@ async function GetSecurityAccess() {
         time: `${parts.hour}:${parts.minute}:${parts.second}`,
         display: `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`
       };
-} 
+    }
 
     async function editHistoryRecord(unitName, formName, timestamp) {
 
@@ -8770,7 +8727,6 @@ async function filleditpagefields(win, timestamp) {
 
         try {
           for (const [unitName, forms] of Object.entries(APP.Forms)) {
-
               for (const form of forms) {
                     const formName = `${unitName} - ${form.Name}`;
 
@@ -8782,7 +8738,6 @@ async function filleditpagefields(win, timestamp) {
                   renderHistoryTable(unitName, form.Name);
                     console.timeEnd(`TIMER RENDER: ${formName}`);
               }
-
           }
         } finally {
             console.timeEnd("TIMER TOTAL: renderAllHistoryTables");
@@ -9149,7 +9104,7 @@ async function loadFormStructure(formWebId) {
           parameter.attributes.forEach(attr => {
 
             if (
-              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate"
+              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate" || isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif"
             ) {
 
               limitBatch[batchIndex] = {
@@ -9230,6 +9185,8 @@ async function loadFormStructure(formWebId) {
 
             // Don't retrieve the actual PI Point value here
             if (attr.name === "tag") return;
+            // Certificate inclusion arrays were already read in the configuration batch.
+            if (isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif") return;
 
             metadataBatch[metadataIndex] = {
               Method: "GET",
@@ -11074,6 +11031,8 @@ async function loadFormStructure(formWebId) {
 
 
         APP.username = data.Name.split("\\")[1].toUpperCase();
+        saveLogs(null, '', '', APP.username, 'Access', 'This user has accessed the APP')
+          .catch(error => console.error('Unable to save app access log:', error));
         console.log("User Info:", data.Name.split("\\")[1].toUpperCase());
         //sb-name
         const UserName = document.getElementsByClassName("sb-user-name");
@@ -11110,7 +11069,7 @@ async function loadFormStructure(formWebId) {
       const localDateTime = `${dateValue}T${timeValue}`;
       // Convert to ISO string (UTC)
     const isoString = new Date(localDateTime).toISOString(); return isoString; 
-    }
+} 
 
     async function sendAllValuesBatch() {
       console.log("send has been clicked");
@@ -11574,6 +11533,8 @@ async function loadFormStructure(formWebId) {
           }
           
           await saveLogs(timestamp,APP.currentUnit, APP.currentForm, APP.username,"Add" ,"Formulaire envoyé avec succès");
+          const resetButton = container?.querySelector('.pg-hdr button[onclick=\"resetEntryPage(this)\"]');
+          if (resetButton) resetEntryPage(resetButton);
           //alert("Toutes les valeurs ont été envoyées avec succès au DATA ARCHIVE");
         } else {
           showSendingErrorOverlay();
@@ -11830,224 +11791,557 @@ async function loadFormStructure(formWebId) {
 
     /* ══════════════════════════════════════════════════════
        TAB — INCLUS CERTIF / CERTIF TABLE COLUMNS
-       Reads and writes the Boolean PI AF attribute named "InclusCertif".
-       The logic mirrors the Histo Table Columns tab so users can toggle each
+       Reads and writes certificate-aligned Boolean Arrays and shared labels.
+       Uses the existing configuration components so users can configure each
        field on or off in one place without changing any of the form logic.
     ══════════════════════════════════════════════════════ */
-    let _certifColumnsForm = null;
-    let _certifColumnRows = [];
+    let _certifColumnsForm = null, _certifColumnsUnit = null, _certifColumnsProduct = null, _certifColumnsModel = null;
+    let _certifColumnRows = [], _certifCertificateNames = [], _certifColumnsBusy = false;
+    const CERTIF_FIELD_ATTRIBUTES = ['InclusCertif2', 'InclusCertif 2', 'OrderInCertif', 'NameInCertificate'];
+
+    function certifColumnsHaveChanges() { return _certifColumnRows.some(certifRowDirty); }
+    function certifRowDirty(row) { return row.changedIndexes.size || row.changedOrders.size || row.nameDirty; }
+    function certifRecoveryKey(id) { return `laboratory.certificate-recovery.${encodeURIComponent(CONFIG.WEBAPIURL)}.${id}`; }
+    function certifSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    function certifPendingRecovery(id) {
+      if (!id) return null;
+      try {
+        const raw = localStorage.getItem(certifRecoveryKey(id));
+        if (!raw) return null;
+        const record = JSON.parse(raw);
+        return record.version === 1 && record.productWebId === id && Array.isArray(record.operations) ? record : { invalid: true };
+      } catch (error) {
+        try { if (localStorage.getItem(certifRecoveryKey(id))) return { invalid: true }; } catch (_) {}
+        return null;
+      }
+    }
+    function certifEditingBlocked() { return _certifColumnsBusy || !!certifPendingRecovery(_certifColumnsProduct?.WebId); }
 
     function initCertifTableColumnsPage() {
       const select = document.getElementById('certif-columns-form-select');
       if (!select) return;
-      const formsLoaded = APP.entryPages || [];
-      if (!formsLoaded.length) {
-        select.innerHTML = '<option value="">-- Forms are still loading --</option>';
-        return;
-      }
-      const selectedForm = _certifColumnsForm || select.value;
-      select.innerHTML = '<option value="">-- Select a form --</option>' + buildFormOptgroups('Name');
-      if (selectedForm) {
-        select.value = selectedForm;
-        selectCertifTableColumnsForm(selectedForm);
-      }
+      if (!(APP.entryPages || []).length) { select.innerHTML = '<option value="">-- Chargement des formulaires en cours --</option>'; return; }
+      select.innerHTML = '<option value="">-- S\u00e9lectionner un formulaire --</option>' + buildFormOptgroups('WebId');
+      select.value = _certifColumnsProduct?.WebId || '';
+      if (_certifColumnsProduct) renderCertifTableColumnsRows();
     }
-
-    async function selectCertifTableColumnsForm(formName) {
-      const pageSection = document.getElementById('certif-columns-section');
-      if (!formName) {
-        _certifColumnsForm = null;
-        _certifColumnRows = [];
-        if (pageSection) pageSection.style.display = 'none';
-        return;
-      }
-
-      _certifColumnsForm = formName;
-      _certifColumnRows = [];
-      const entryPage = (APP.entryPages || []).find(page => page.Name === formName);
-      if (entryPage) {
-        try {
-          await ensureFormStructureLoaded(entryPage.GroupName, formName);
-        } catch (error) {
-          console.error(`Unable to load form data for ${formName}:`, error);
-          notify('Unable to load form data. Please try again.');
-          return;
-        }
-      }
-      const formModel = getFormModel(formName);
-
-      // Only fields that actually expose an InclusCertif AF attribute are editable here.
-      formModel?.sections?.forEach(section => section.parameters?.forEach(parameter => {
-        const inclusCertif = parameter.formulas?.InclusCertif ||
-          parameter.attributes?.find(attribute => attribute.name === 'InclusCertif');
-        if (!inclusCertif?.attributeWebId) return;
-        const nameAttr = parameter.attributes?.find(attribute => attribute.name === 'NameInCertificate');
-        const defaultName = (APP.NamesInCertificate[_certifColumnsForm] && APP.NamesInCertificate[_certifColumnsForm][parameter.name]) || nameAttr?.value || parameter.name;
-        _certifColumnRows.push({
-          sectionName: section.name,
-          fieldName: parameter.name,
-          attribute: inclusCertif,
-          value: inclusCertif.value === true,
-          originalValue: inclusCertif.value === true,
-          dirty: false,
-          _selected: false,
-          nameAttribute: nameAttr,
-          nameValue: defaultName,
-          originalNameValue: defaultName,
-          nameDirty: false
-        });
-      }));
-
-      document.getElementById('certif-columns-form-title').textContent = formName;
-      document.getElementById('certif-columns-count').textContent = _certifColumnRows.length;
-      if (pageSection) pageSection.style.display = '';
-      renderCertifTableColumnsRows();
-    }
-
-    function renderCertifTableColumnsRows() {
-      const body = document.getElementById('certif-columns-body');
-      if (!body) return;
-      if (!_certifColumnRows.length) {
-        body.innerHTML = '<tr><td colspan="5" class="dt-empty">No field with an InclusCertif attribute was found for this form.</td></tr>';
-        return;
-      }
-      body.innerHTML = _certifColumnRows.map((row, index) => `
-        <tr${(row.dirty || row.nameDirty) ? ' style="background:#fffbeb"' : ''}>
-          <td style="text-align:center;width:36px"><input type="checkbox" ${row._selected ? 'checked' : ''} onchange="cfgToggleCertifSelect(${index}, this.checked)" style="width:15px;height:15px;cursor:pointer"></td>
-          <td>${esc(row.sectionName || '-')}</td>
-          <td>${esc(row.fieldName || '-')}</td>
-          <td><input type="text" class="fc" style="height:32px;min-width:180px" value="${esc(row.nameValue || '')}" onchange="updateCertifTableColumnName(${index}, this.value)"></td>
-          <td><select class="fc" style="height:32px;min-width:120px" onchange="updateCertifTableColumn(${index}, this.value)">
-            <option value="true"${row.value ? ' selected' : ''}>True</option>
-            <option value="false"${row.value ? '' : ' selected'}>False</option>
-          </select></td>
-        </tr>`).join('');
-    }
-
-    function updateCertifTableColumnName(index, newValue) {
-      const row = _certifColumnRows[index];
-      if (!row) return;
-      row.nameValue = newValue;
-      row.nameDirty = row.nameValue !== row.originalNameValue;
-      renderCertifTableColumnsRows();
-    }
-
-    function updateCertifTableColumn(index, rawValue) {
-      const row = _certifColumnRows[index];
-      if (!row) return;
-      row.value = rawValue === 'true';
-      row.dirty = row.value !== row.originalValue;
-      renderCertifTableColumnsRows();
-    }
-
-    function cfgToggleCertifSelect(index, checked) {
-      if (_certifColumnRows[index]) _certifColumnRows[index]._selected = checked;
-      const cnt = document.getElementById('certif-columns-count');
-      if (cnt) {
-        const selected = _certifColumnRows.filter(r => r._selected).length;
-        cnt.textContent = `${_certifColumnRows.length} field(s) · ${selected} selected`;
-      }
-    }
-
-    function cfgToggleAllCertif(checked) {
-      _certifColumnRows.forEach(r => { r._selected = checked; });
-      renderCertifTableColumnsRows();
-    }
-
-    async function saveCertifTableColumns() {
-      const status = document.getElementById('certif-columns-save-status');
-      const anySelected = _certifColumnRows.some(row => row._selected);
-      const toSave = _certifColumnRows.filter(row => (row.dirty || row.nameDirty) && (anySelected ? row._selected : true));
-      if (!toSave.length) {
-        notify(anySelected ? 'No selected Certif rows were modified.' : 'No Certif Table Columns changes to save.', 'warn');
-        return;
-      }
-
-      status.textContent = 'Saving changes to PI AF...';
-      status.style.color = 'var(--text-muted)';
-
-      const results = await Promise.all(toSave.map(async row => {
-        try {
-          const ops = [];
-          if (row.dirty) {
-            ops.push(fetch(`${CONFIG.WEBAPIURL}/streams/${row.attribute.attributeWebId}/value`, {
-              method: 'POST', credentials: 'include',
-              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-              body: JSON.stringify({ Value: row.value })
-            }).then(r => r.ok));
-          }
-          if (row.nameDirty && row.nameAttribute?.attributeWebId) {
-            ops.push(fetch(`${CONFIG.WEBAPIURL}/streams/${row.nameAttribute.attributeWebId}/value`, {
-              method: 'POST', credentials: 'include',
-              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-              body: JSON.stringify({ Value: row.nameValue })
-            }).then(r => r.ok));
-          }
-          const opResults = await Promise.all(ops);
-          const ok = opResults.every(v => v === true);
-          if (!ok) throw new Error('One or more attribute saves failed');
-          return { row, ok: true };
-        } catch (error) {
-          console.error(`Unable to save Certif attributes for ${row.fieldName}:`, error);
-          return { row, ok: false };
-        }
-      }));
-
-      const succeeded = results.filter(result => result.ok);
-      const formatBool = v => (v ? 'True' : 'False');
-      const changes = succeeded.map(({ row }) => {
-        const parts = [];
-        if (row.dirty) parts.push(`${row.fieldName} InclusCertif: ${formatBool(row.originalValue)} -> ${formatBool(row.value)}`);
-        if (row.nameDirty) parts.push(`${row.fieldName} NameInCertificate: ${row.originalNameValue} -> ${row.nameValue}`);
-        return parts.join(' | ');
-      }).join('; ');
-
-      succeeded.forEach(({ row }) => {
-        if (row.dirty) {
-          row.originalValue = row.value;
-          row.dirty = false;
-          row.attribute.value = row.value;
-          // Keep the in-memory list used by the certificate view in sync with the AF value.
-          const certifRows = APP.CertifTableRows[_certifColumnsForm] ||= [];
-          const position = certifRows.indexOf(row.fieldName);
-          if (row.value && position === -1) certifRows.push(row.fieldName);
-          if (!row.value && position !== -1) certifRows.splice(position, 1);
-        }
-        if (row.nameDirty) {
-          row.originalNameValue = row.nameValue;
-          row.nameDirty = false;
-          if (row.nameAttribute) row.nameAttribute.value = row.nameValue;
-          APP.NamesInCertificate[_certifColumnsForm] ||= {};
-          APP.NamesInCertificate[_certifColumnsForm][row.fieldName] = row.nameValue;
-        }
-        row._selected = false;
+    function setCertifColumnsBusy(busy, loading = false) {
+      _certifColumnsBusy = busy;
+      const overlay = document.getElementById('certif-columns-loading');
+      overlay?.classList.toggle('show', busy && loading);
+      overlay?.setAttribute('aria-hidden', String(!(busy && loading)));
+      document.getElementById('cfg-certif-columns')?.setAttribute('aria-busy', String(busy));
+      ['certif-columns-form-select', 'certif-columns-refresh'].forEach(id => {
+        const control = document.getElementById(id); if (control) control.disabled = busy;
       });
-
-      const failed = results.length - succeeded.length;
       renderCertifTableColumnsRows();
-      if (failed) {
-        status.textContent = `${succeeded.length} saved, ${failed} failed.`;
-        status.style.color = 'var(--warn)';
-        notify(`${failed} InclusCertif value(s) could not be saved.`, 'warn');
-        showSendingErrorOverlay(`${failed} InclusCertif value(s) could not be saved.`);
-        cfgDiagLog('err', `InclusCertif: ${failed} save failure(s) for ${_certifColumnsForm}`);
-      } else {
-        status.textContent = `${succeeded.length} field(s) saved in PI AF.`;
-        status.style.color = 'var(--ok)';
-        notify('Certif Table Columns saved.', 'ok');
-        showSendingSuccessOverlay(`${succeeded.length} Certif field(s) saved successfully.`);
-        cfgDiagLog('ok', `InclusCertif: ${succeeded.length} field(s) saved for ${_certifColumnsForm}`);
-      }
-
-      if (changes) {
-        try {
-          await saveLogs(null, APP.currentUnit || '', _certifColumnsForm, APP.username || '', 'Edit', `InclusCertif has been modified: ${changes}`);
-        } catch (error) {
-          cfgDiagLog('warn', `InclusCertif logging: ${error.message}`);
-        }
-      }
-      setTimeout(() => { status.textContent = ''; }, 4000);
     }
+    async function selectCertifTableColumnsForm(id) {
+      const select = document.getElementById('certif-columns-form-select');
+      if (_certifColumnsBusy || (certifColumnsHaveChanges() && !window.confirm('Abandonner les modifications non enregistr\u00e9es ?'))) {
+        select.value = _certifColumnsProduct?.WebId || ''; return;
+      }
+      if (!id) {
+        _certifColumnsForm = _certifColumnsUnit = _certifColumnsProduct = _certifColumnsModel = null;
+        _certifColumnRows = []; document.getElementById('certif-columns-section').style.display = 'none'; renderCertifTableColumnsRows(); return;
+      }
+      const context = Object.entries(APP.Forms || {}).flatMap(([unitName, forms]) => forms.map(form => ({ unitName, form }))).find(item => item.form.WebId === id);
+      if (!context) return;
+      setCertifColumnsBusy(true, true);
+      try {
+        const model = await ensureFormStructureLoaded(context.unitName, context.form.Name);
+        _certifColumnsForm = context.form.Name; _certifColumnsUnit = context.unitName;
+        _certifColumnsProduct = context.form; _certifColumnsModel = model;
+        buildCertifTableColumnRows();
+        } catch (error) {
+        select.value = _certifColumnsProduct?.WebId || ''; notify(`Impossible de charger la configuration : ${error.message}`, 'warn');
+      } finally { setCertifColumnsBusy(false); }
+    }
+    function certifBooleanArrayProblem(attribute) {
+      if (!attribute?.attributeWebId) return 'Attribut d\u2019inclusion absent ; configurez-le dans PI AF.';
+      if (attribute.certifReadError) return attribute.certifReadError;
+      return /^(?:System\.)?Boolean(?:Array|\[\])$/i.test(String(attribute.type)) && Array.isArray(attribute.value) &&
+        attribute.value.every(value => value == null || typeof value === 'boolean') ? '' : 'Inclusion invalide : un tableau de bool\u00e9ens est attendu dans PI AF.';
+    }
+    function certifOrderArrayProblem(attribute) {
+      if (!attribute?.attributeWebId) return 'Attribut OrderInCertif absent ; l\u2019ordre ne peut pas \u00eatre enregistr\u00e9.';
+      if (attribute.certifReadError) return attribute.certifReadError;
+      return /^(?:System\.)?Int32(?:Array|\[\])$/i.test(String(attribute.type)) && Array.isArray(attribute.value) &&
+        attribute.value.every(value => value == null || (Number.isInteger(value) && value >= -2147483648 && value <= 2147483647)) ? '' :
+        'OrderInCertif invalide : un tableau d\u2019entiers Int32 est attendu dans PI AF.';
+    }
+    function certifNameProblem(attribute) {
+      if (!attribute?.attributeWebId) return 'Attribut NameInCertificate absent ; le libell\u00e9 ne peut pas \u00eatre enregistr\u00e9.';
+      return attribute.certifReadError || (attribute.type === 'String' && typeof attribute.value === 'string' ? '' : 'NameInCertificate invalide : une cha\u00eene de caract\u00e8res est attendue.');
+    }
+    function buildCertifTableColumnRows(preserveEdits = false) {
+      const previous = preserveEdits ? new Map(_certifColumnRows.map(row => [row.parameter.webId, row])) : new Map();
+      const names = _certifColumnsProduct?.Attributes?.Certificate;
+      _certifCertificateNames = Array.isArray(names) ? names.slice() : []; _certifColumnRows = [];
+      (_certifColumnsModel?.sections || []).forEach(section => (section.parameters || []).forEach(parameter => {
+        if (!['MetadataParameterTemplate', 'ParameterTemplate'].includes(parameter.template)) return;
+        const attribute = parameter.attributes?.find(item => item.name === 'InclusCertif2') || parameter.attributes?.find(item => item.name === 'InclusCertif 2');
+        const orderAttribute = parameter.attributes?.find(item => item.name === 'OrderInCertif');
+        const nameAttribute = parameter.attributes?.find(item => item.name === 'NameInCertificate');
+        const values = Array.isArray(attribute?.value) ? attribute.value.slice() : [], orders = Array.isArray(orderAttribute?.value) ? orderAttribute.value.slice() : [];
+        const nameValue = typeof nameAttribute?.value === 'string' ? nameAttribute.value : '';
+        const row = { parameter, sectionName: section.name, fieldName: parameter.name, attribute, orderAttribute,
+          location: parameter.template === 'MetadataParameterTemplate' ? 'Identification du lot' : 'Tableau des analyses',
+          originalValues: values, values: values.map(value => value === true), changedIndexes: new Set(),
+          originalOrders: orders, orders: orders.map(value => value ?? 0), changedOrders: new Set(),
+          inclusionProblem: certifBooleanArrayProblem(attribute), orderProblem: certifOrderArrayProblem(orderAttribute),
+          nameAttribute, nameValue, originalNameValue: nameValue, nameProblem: certifNameProblem(nameAttribute), nameDirty: false, _selected: false, _visualHighlight: false };
+        const old = previous.get(parameter.webId);
+        if (old) {
+          old.changedIndexes.forEach(index => { row.values[index] = old.values[index]; row.originalValues[index] = old.originalValues[index]; row.changedIndexes.add(index); });
+          old.changedOrders.forEach(index => { row.orders[index] = old.orders[index]; row.originalOrders[index] = old.originalOrders[index]; row.changedOrders.add(index); });
+          if (old.nameDirty) { row.nameValue = old.nameValue; row.originalNameValue = old.originalNameValue; row.nameDirty = true; }
+          row._selected = old._selected;
+          row._visualHighlight = old._visualHighlight === true;
+        }
+        _certifColumnRows.push(row);
+      }));
+      // Keep lot metadata at the top even if AF returns sections in a different order.
+      _certifColumnRows.sort((a, b) => Number(a.parameter.template !== 'MetadataParameterTemplate') - Number(b.parameter.template !== 'MetadataParameterTemplate'));
+      // Repair valid but inconsistent order values in the editor model. The user still saves them explicitly to PI AF.
+      _certifCertificateNames.forEach((_, index) => ['MetadataParameterTemplate', 'ParameterTemplate'].forEach(template => {
+        const group = certifGroupRows(index, template);
+        if (!group.length || group.some(row => row.inclusionProblem || row.orderProblem)) return;
+        try { reorderCertifGroup(index, template); } catch (_) { return; }
+      }));
+      document.getElementById('certif-columns-form-title').textContent = `${_certifColumnsUnit} / ${_certifColumnsForm}`;
+      document.getElementById('certif-columns-section').style.display = ''; renderCertifTableColumnsRows();
+    }
+    function certifGroupRows(index, template) { return _certifColumnRows.filter(row => row.parameter.template === template); }
+    function certifRowOrderIssue(row, index) {
+      if (row.values[index] !== true) return row.orders[index] ? 'Champ exclu : l\u2019ordre doit \u00eatre 0.' : '';
+      if (row.orderProblem) return row.orderProblem;
+      const group = certifGroupRows(index, row.parameter.template).filter(item => item.values[index] === true), value = row.orders[index];
+      if (!Number.isInteger(value) || value < 1 || value > group.length) return 'Ordre absent ou invalide : choisissez une position de 1 \u00e0 ' + group.length + '.';
+      return group.filter(item => item.orders[index] === value).length > 1 ? 'Ordre en double : choisissez une position ou r\u00e9organisez cette cat\u00e9gorie.' : '';
+    }
+    function renderCertifTableColumnsRows() {
+      const body = document.getElementById('certif-columns-body'); if (!body) return;
+      const recovery = certifPendingRecovery(_certifColumnsProduct?.WebId), locked = _certifColumnsBusy || !!recovery, disabled = locked ? 'disabled' : '';
+      ['certif-columns-add', 'certif-columns-save'].forEach(id => { const button = document.getElementById(id); if (button) button.disabled = locked || !_certifColumnsProduct; });
+      const panel = document.getElementById('certif-columns-recovery');
+      if (panel) {
+        panel.style.display = recovery ? '' : 'none';
+        document.getElementById('certif-columns-recovery-message').textContent = recovery?.invalid ?
+          'Journal de r\u00e9cup\u00e9ration illisible. Modifications bloqu\u00e9es ; faites v\u00e9rifier les tableaux AF par un administrateur.' :
+          'Op\u00e9ration incompl\u00e8te : modifications et g\u00e9n\u00e9ration bloqu\u00e9es. R\u00e9tablissez la configuration pr\u00e9c\u00e9dente, puis recommencez. Le journal est conserv\u00e9 apr\u00e8s rechargement dans ce navigateur.';
+        document.getElementById('certif-columns-restore').disabled = _certifColumnsBusy || !!recovery?.invalid;
+      }
+      document.getElementById('certif-columns-head').innerHTML = `
+        <th><input type="checkbox" aria-label="S\u00e9lectionner toutes les lignes" ${disabled} onchange="cfgToggleAllCertif(this.checked)"></th>
+        <th>Section</th><th>\u00c9l\u00e9ment</th><th>Emplacement dans le certificat</th><th style="min-width:220px">Libell\u00e9 du certificat (commun)</th>
+        ${Array.from(_certifCertificateNames, (name, index) => `<th style="min-width:190px;text-align:center">
+          ${esc(typeof name === 'string' && name.trim() ? name : 'Certificat sans nom')}
+          <button class="cfg-btn-sm" ${disabled} aria-label="Supprimer le certificat \u00e0 l\u2019index ${index}" onclick="deleteCertifCertificate(${index})">\u2212</button>
+          <div style="font-size:10px;font-weight:400">Index AF ${index} \u2014 inclusion / ordre</div>
+          </th>`).join('')}`;
+      document.getElementById('certif-columns-config-status').textContent = !_certifCertificateNames.length ?
+        'Aucun certificat disponible. Cliquez sur « Add a Certificate » si le tableau Certificate existe dans PI AF.' :
+        'Chaque colonne conserve son index AF. Les ordres sont ind\u00e9pendants dans chaque cat\u00e9gorie et certificat.';
+      document.getElementById('certif-columns-count').textContent = `${_certifColumnRows.length} champ(s), ${_certifColumnRows.filter(row => row._selected).length} s\u00e9lectionn\u00e9(s)`;
+      body.innerHTML = _certifColumnRows.map((row, rowIndex) => {
+        return `<tr class="${certifRowDirty(row) || row._visualHighlight ? 'certif-row-highlight' : ''}">
+          <td><input type="checkbox" ${row._selected ? 'checked' : ''} ${disabled} aria-label="S\u00e9lectionner ${esc(row.fieldName)}" onchange="cfgToggleCertifSelect(${rowIndex},this.checked)"></td>
+          <td>${esc(row.sectionName)}</td><td>${esc(row.fieldName)}</td><td>${row.location}</td>
+          <td><input type="text" class="fc" style="min-width:180px;height:32px" value="${esc(row.nameValue)}" placeholder="${esc(row.fieldName)}"
+            ${row.nameProblem ? 'disabled' : disabled} title="${esc(row.nameProblem || 'Libell\u00e9 en anglais commun \u00e0 tous les certificats')}" onchange="updateCertifTableColumnName(${rowIndex},this.value)"></td>
+          ${Array.from(_certifCertificateNames, (name, index) => {
+            const missing = index >= row.originalValues.length, problem = row.inclusionProblem || row.orderProblem, issue = certifRowOrderIssue(row, index);
+            const invalidName = typeof name !== 'string' || !name.trim();
+            const count = certifGroupRows(index, row.parameter.template).filter(item => item.values[index] === true).length;
+            return `<td style="text-align:center">
+              <input type="checkbox" ${!row.inclusionProblem && row.values[index] === true ? 'checked' : ''} ${problem || invalidName ? 'disabled' : disabled}
+                title="${esc(problem || (missing ? 'Position absente : exclue.' : 'Inclure dans ce certificat'))}"
+                aria-label="Inclure ${esc(row.fieldName)}, index AF ${index}" onchange="updateCertifTableColumn(${rowIndex},${index},this.checked)">
+              <input class="fc" type="number" min="1" max="${Math.max(1, count)}" step="1" style="width:68px;height:30px;display:inline-block"
+                value="${row.orders[index] ?? 0}" ${problem || invalidName || row.values[index] !== true ? 'disabled' : disabled}
+                aria-label="Ordre de ${esc(row.fieldName)}, index AF ${index}" title="${esc(issue || 'Position dans cette cat\u00e9gorie')}" onchange="updateCertifTableOrder(${rowIndex},${index},this.value)">
+              ${issue ? `<div role="alert" style="max-width:180px;margin:3px auto 0;color:#b91c1c;font-size:10px;line-height:1.25">${esc(issue)}</div>` : ''}
+              ${missing && !row.inclusionProblem ? '<div style="font-size:10px">Position absente</div>' : ''}</td>`;
+          }).join('')}
+          </tr>`;
+      }).join('') || `<tr><td colspan="${5 + _certifCertificateNames.length}" class="dt-empty">Aucun champ de m\u00e9tadonn\u00e9es ni param\u00e8tre d\u2019analyse trouv\u00e9.</td></tr>`;
+    }
+    function updateCertifTableColumnName(index, value) {
+      const row = _certifColumnRows[index]; if (certifEditingBlocked() || !row || row.nameProblem) return;
+      row.nameValue = value; row.nameDirty = value !== row.originalNameValue; if (row.nameDirty) row._selected = true; renderCertifTableColumnsRows();
+    }
+    function setCertifRowOrder(row, index, value) {
+      row.orders[index] = value;
+      if (value === (row.originalOrders[index] ?? 0)) row.changedOrders.delete(index);
+      else { row.changedOrders.add(index); row._selected = true; }
+    }
+    function reorderCertifGroup(index, template, movedRow = null, position = null) {
+      const rows = certifGroupRows(index, template), included = rows.filter(row => row.values[index] === true);
+      const invalid = included.find(row => row.inclusionProblem || row.orderProblem);
+      if (invalid) throw new Error(`${invalid.fieldName} : ${invalid.inclusionProblem || invalid.orderProblem}`);
+      const rank = row => Number.isInteger(row.orders[index]) && row.orders[index] > 0 ? row.orders[index] : Number.MAX_SAFE_INTEGER;
+      const sorted = included.filter(row => row !== movedRow).sort((a, b) => rank(a) - rank(b));
+      if (movedRow && movedRow.values[index] === true) sorted.splice(position - 1, 0, movedRow);
+      rows.forEach(row => { if (!row.orderProblem) setCertifRowOrder(row, index, row.values[index] === true ? sorted.indexOf(row) + 1 : 0); });
+    }
+    function updateCertifTableColumn(rowIndex, index, checked) {
+      const row = _certifColumnRows[rowIndex];
+      if (certifEditingBlocked() || !row || row.inclusionProblem || row.orderProblem || !Number.isInteger(index) ||
+          typeof _certifCertificateNames[index] !== 'string' || !_certifCertificateNames[index].trim()) return;
+      const group = certifGroupRows(index, row.parameter.template);
+      const invalid = group.find(item => item.values[index] === true && (item.inclusionProblem || item.orderProblem));
+      if (invalid) { notify(`${invalid.fieldName} : corrigez les attributs AF avant de r\u00e9organiser.`, 'warn'); renderCertifTableColumnsRows(); return; }
+      row.values[index] = checked === true;
+      if (row.values[index] === (row.originalValues[index] === true)) row.changedIndexes.delete(index); else row.changedIndexes.add(index);
+      if (row.changedIndexes.has(index)) row._selected = true;
+      reorderCertifGroup(index, row.parameter.template, row.values[index] === true ? row : null, group.filter(item => item.values[index] === true).length);
+      renderCertifTableColumnsRows();
+    }
+    function updateCertifTableOrder(rowIndex, index, rawValue) {
+      const row = _certifColumnRows[rowIndex]; if (certifEditingBlocked() || !row || row.inclusionProblem || row.orderProblem || row.values[index] !== true) return;
+      const value = Number(rawValue), count = certifGroupRows(index, row.parameter.template).filter(item => item.values[index] === true).length;
+      if (!Number.isInteger(value) || value < 1 || value > count) { notify(`L\u2019ordre doit \u00eatre un entier de 1 \u00e0 ${count}.`, 'warn'); renderCertifTableColumnsRows(); return; }
+      try { reorderCertifGroup(index, row.parameter.template, row, value); } catch (error) { notify(error.message, 'warn'); }
+      renderCertifTableColumnsRows();
+    }
+    function cfgToggleCertifSelect(index, checked) { if (!certifEditingBlocked() && _certifColumnRows[index]) { _certifColumnRows[index]._selected = checked; renderCertifTableColumnsRows(); } }
+    function cfgToggleAllCertif(checked) { if (!certifEditingBlocked()) { _certifColumnRows.forEach(row => { row._selected = checked; }); renderCertifTableColumnsRows(); } }
+
+    async function certifConfigurationBatch(batch) {
+      if (!Object.keys(batch).length) return {};
+      const response = await fetch(`${CONFIG.WEBAPIURL}/batch`, { method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(batch) });
+      if (!response.ok) throw new Error(`\u00c9chec de la requ\u00eate PI AF : HTTP ${response.status}`);
+      return response.json();
+    }
+    function certifBatchContent(results, key) {
+      const result = results[key];
+      if (!result || !(result.Status >= 200 && result.Status < 300) || !result.Content) throw new Error(`Lecture impossible (${key}, HTTP ${result?.Status || 'r\u00e9ponse absente'}).`);
+      return result.Content;
+    }
+    async function certifReadLists(resources) {
+      const lists = {}, seen = new Set(); let pending = { ...resources };
+      Object.keys(resources).forEach(key => { lists[key] = []; });
+      while (Object.keys(pending).length) {
+        const results = await certifConfigurationBatch(Object.fromEntries(Object.entries(pending).map(([key, url]) => [key, { Method: 'GET', Resource: url }]))), next = {};
+        Object.entries(pending).forEach(([key, url]) => {
+          if (seen.has(`${key}:${url}`)) throw new Error('Pagination PI AF incoh\u00e9rente.');
+          seen.add(`${key}:${url}`);
+          const content = certifBatchContent(results, key);
+          if (!Array.isArray(content.Items)) throw new Error(`Liste AF invalide : ${key}.`);
+          lists[key].push(...content.Items); if (content.Links?.Next) next[key] = content.Links.Next;
+        });
+        pending = next;
+      }
+      return lists;
+    }
+    function certifAttributeFromAF(attribute, content) {
+      return { name: attribute.Name, attributeWebId: attribute.WebId, type: attribute.Type,
+        valueUrl: attribute.Links?.Value || `${CONFIG.WEBAPIURL}/streams/${attribute.WebId}/value`,
+        value: content.Good === false ? undefined : content.Value,
+        certifReadError: content.Good === false ? 'Valeur de configuration de mauvaise qualit\u00e9 dans PI AF.' : '' };
+    }
+    async function readCertifConfigurationSnapshot(discover = false) {
+      let entries = (_certifColumnsModel.sections || []).flatMap(section => (section.parameters || [])
+        .filter(parameter => ['MetadataParameterTemplate', 'ParameterTemplate'].includes(parameter.template)).map(parameter => ({ section, parameter })));
+      if (discover) {
+        const sections = (await certifReadLists({ sections: `${CONFIG.WEBAPIURL}/elements/${_certifColumnsProduct.WebId}/elements?selectedFields=Items.Name;Items.WebId;Items.TemplateName;Links.Next` })).sections.filter(section => section.TemplateName === 'Section Template');
+        const resources = Object.fromEntries(sections.map((section, index) => [`section${index}`, `${CONFIG.WEBAPIURL}/elements/${section.WebId}/elements?selectedFields=Items.Name;Items.WebId;Items.TemplateName;Items.Description;Links.Next`]));
+        const fields = await certifReadLists(resources), cached = new Map(entries.map(entry => [entry.parameter.webId, entry.parameter]));
+        entries = sections.flatMap((info, index) => {
+          const section = _certifColumnsModel.sections.find(item => item.name === info.Name) || { name: info.Name, parameters: [] };
+          return fields[`section${index}`].filter(field => ['MetadataParameterTemplate', 'ParameterTemplate'].includes(field.TemplateName))
+            .map(field => ({ section, parameter: cached.get(field.WebId) || { name: field.Name, webId: field.WebId, template: field.TemplateName, description: field.Description, attributes: [], formulas: {} } }));
+        });
+      }
+      const resources = { product: `${CONFIG.WEBAPIURL}/elements/${_certifColumnsProduct.WebId}/attributes?nameFilter=Certificate&selectedFields=Items.Name;Items.WebId;Items.Type;Items.Links.Value;Links.Next` };
+      entries.forEach((entry, index) => { resources[`field${index}`] = `${CONFIG.WEBAPIURL}/elements/${entry.parameter.webId}/attributes?selectedFields=Items.Name;Items.WebId;Items.Type;Items.Links.Value;Links.Next&searchFullHierarchy=true`; });
+      const descriptors = await certifReadLists(resources), productDescriptor = descriptors.product.find(attribute => attribute.Name === 'Certificate');
+      const batch = {}, pending = [];
+      if (productDescriptor) batch.product = { Method: 'GET', Resource: productDescriptor.Links?.Value || `${CONFIG.WEBAPIURL}/streams/${productDescriptor.WebId}/value` };
+      entries.forEach((entry, index) => {
+        entry.attributes = [];
+        descriptors[`field${index}`].filter(attribute => CERTIF_FIELD_ATTRIBUTES.includes(attribute.Name)).forEach(attribute => {
+          const key = `value${pending.length}`; pending.push({ entry, attribute, key });
+          batch[key] = { Method: 'GET', Resource: attribute.Links?.Value || `${CONFIG.WEBAPIURL}/streams/${attribute.WebId}/value` };
+        });
+      });
+      const values = await certifConfigurationBatch(batch);
+      const productAttribute = productDescriptor ? certifAttributeFromAF(productDescriptor, certifBatchContent(values, 'product')) : null;
+      pending.forEach(({ entry, attribute, key }) => entry.attributes.push(certifAttributeFromAF(attribute, certifBatchContent(values, key))));
+      return { productAttribute, entries, discovered: discover };
+    }
+    function applyCertifSnapshot(snapshot, preserveEdits = false) {
+      _certifColumnsProduct.Attributes ||= {}; _certifColumnsProduct.Attributes.Certificate = snapshot.productAttribute?.value;
+      snapshot.entries.forEach(({ parameter, attributes }) => {
+        parameter.attributes = (parameter.attributes || []).filter(attribute => !CERTIF_FIELD_ATTRIBUTES.includes(attribute.name) || attributes.some(item => item.name === attribute.name));
+        attributes.forEach(attribute => {
+          let cached = parameter.attributes.find(item => item.name === attribute.name);
+          if (cached) Object.assign(cached, attribute); else { cached = attribute; parameter.attributes.push(cached); }
+          parameter.formulas ||= {}; parameter.formulas[attribute.name] = cached;
+        });
+        CERTIF_FIELD_ATTRIBUTES.forEach(name => { if (!attributes.some(item => item.name === name) && parameter.formulas) delete parameter.formulas[name]; });
+        APP.NamesInCertificate[_certifColumnsForm] ||= {};
+        const name = attributes.find(attribute => attribute.name === 'NameInCertificate');
+        if (typeof name?.value === 'string') APP.NamesInCertificate[_certifColumnsForm][parameter.name] = name.value;
+        else delete APP.NamesInCertificate[_certifColumnsForm][parameter.name];
+      });
+      if (snapshot.discovered) {
+        const sections = [...new Set(snapshot.entries.map(entry => entry.section))];
+        sections.forEach(section => {
+          const previous = section.parameters || [], fields = snapshot.entries.filter(entry => entry.section === section).map(entry => entry.parameter);
+          const rank = field => previous.includes(field) ? previous.indexOf(field) : Number.MAX_SAFE_INTEGER;
+          fields.sort((a, b) => rank(a) - rank(b)); section.parameters = fields;
+        });
+        _certifColumnsModel.sections = sections;
+      }
+      buildCertifTableColumnRows(preserveEdits);
+    }
+    async function refreshCertifTableColumns() {
+      if (_certifColumnsBusy) return;
+      if (!_certifColumnsProduct) { notify('S\u00e9lectionnez un produit avant d\u2019actualiser.', 'warn'); return; }
+      if (certifColumnsHaveChanges() && !window.confirm('Abandonner les modifications non enregistr\u00e9es et recharger PI AF ?')) return;
+      setCertifColumnsBusy(true, true);
+      try { applyCertifSnapshot(await readCertifConfigurationSnapshot(true)); }
+      catch (error) { notify(`\u00c9chec de l\u2019actualisation : ${error.message}`, 'warn'); }
+      finally { setCertifColumnsBusy(false); }
+    }
+    function certifProductProblem(attribute) {
+      if (!attribute?.attributeWebId || attribute.certifReadError) return 'Attribut Certificate absent ou illisible dans PI AF.';
+      return /^(?:System\.)?String(?:Array|\[\])$/i.test(String(attribute.type)) && Array.isArray(attribute.value) &&
+        attribute.value.every(name => typeof name === 'string' && name.trim()) ? '' : 'Certificate doit \u00eatre un tableau de noms valides dans PI AF.';
+    }
+    function certifOperation(attribute, value, fieldName, indexes = []) {
+      return { attributeWebId: attribute.attributeWebId, valueUrl: attribute.valueUrl, name: attribute.name, fieldName, before: attribute.value, after: value, indexes };
+    }
+    async function readCertifOperationValues(record) {
+      const batch = { guard: { Method: 'GET', Resource: record.productUrl } };
+      const keys = new Map([[record.productUrl, 'guard']]);
+      record.operations.forEach((operation, index) => {
+        if (!keys.has(operation.valueUrl)) {
+          keys.set(operation.valueUrl, `operation${index}`);
+          batch[`operation${index}`] = { Method: 'GET', Resource: operation.valueUrl };
+        }
+      });
+      const results = await certifConfigurationBatch(batch);
+      const read = key => {
+        const content = certifBatchContent(results, key);
+        if (content.Good === false || content.Value === undefined) throw new Error(`Valeur AF illisible : ${key}.`);
+        return content.Value;
+      };
+      return { product: read('guard'), values: record.operations.map(operation => read(keys.get(operation.valueUrl))) };
+    }
+    async function writeCertifOperations(operations, property) {
+      if (!operations.length) return;
+      // PI AF attribute links target the attribute-value GET endpoint. Writes must use the Stream UpdateValue endpoint.
+      const batch = Object.fromEntries(operations.map((operation, index) => [`write${index}`, { Method: 'POST', Resource: `${CONFIG.WEBAPIURL}/streams/${operation.attributeWebId}/value`,
+        Headers: { 'Content-Type': 'application/json' }, Content: JSON.stringify({ Value: operation[property] }) }]));
+      const results = await certifConfigurationBatch(batch);
+      const failures = operations.map((operation, index) => ({ operation, result: results[`write${index}`] }))
+        .filter(({ result }) => !(result?.Status >= 200 && result?.Status < 300));
+      if (failures.length) {
+        const details = failures.slice(0, 3).map(({ operation, result }) => {
+          const content = result?.Content, message = typeof content === 'string' ? content : content ? JSON.stringify(content) : '';
+          return `${operation.fieldName} / ${operation.name} (HTTP ${result?.Status || 'sans r\u00e9ponse'}${message ? ` : ${message.slice(0, 220)}` : ''})`;
+        }).join(', ');
+        throw new Error(`${operations.length - failures.length} attribut(s) accept\u00e9(s), ${failures.length} en \u00e9chec : ${details}${failures.length > 3 ? `, et ${failures.length - 3} autre(s)` : ''}.`);
+      }
+    }
+    async function persistCertifOperations(snapshot, operations, action, afterNames) {
+      const product = snapshot.productAttribute;
+      if (certifPendingRecovery(_certifColumnsProduct.WebId)) throw new Error('R\u00e9tablissez l\u2019op\u00e9ration pr\u00e9c\u00e9dente avant de continuer.');
+      const record = { version: 1, productWebId: _certifColumnsProduct.WebId, unit: _certifColumnsUnit, form: _certifColumnsForm,
+        action, created: new Date().toISOString(), productUrl: product.valueUrl, beforeNames: product.value, afterNames, operations };
+      const key = certifRecoveryKey(record.productWebId);
+      // AF batch writes are not atomic. Keep a durable before/after journal before the first write.
+      try {
+        localStorage.setItem(key, JSON.stringify(record));
+        if (localStorage.getItem(key) !== JSON.stringify(record)) throw new Error();
+      } catch (error) { throw new Error('Impossible de conserver le journal de r\u00e9cup\u00e9ration. Aucune \u00e9criture AF effectu\u00e9e.'); }
+      renderCertifTableColumnsRows();
+      try {
+        await writeCertifOperations(operations.filter(operation => operation.name !== 'Certificate'), 'after');
+        // Commit the index mapping only after every field array was accepted.
+        await writeCertifOperations(operations.filter(operation => operation.name === 'Certificate'), 'after');
+        const verified = await readCertifOperationValues(record);
+        if (!certifSame(verified.product, afterNames) || verified.values.some((value, index) => !certifSame(value, operations[index].after))) throw new Error('La relecture AF ne correspond pas aux valeurs demand\u00e9es.');
+      } catch (error) { throw new Error(`${error.message} Op\u00e9ration potentiellement partielle : utilisez \u00ab R\u00e9tablir la configuration pr\u00e9c\u00e9dente \u00bb. Les modifications sont bloqu\u00e9es.`); }
+      snapshot.productAttribute.value = afterNames;
+      operations.forEach(operation => snapshot.entries.forEach(entry => entry.attributes.forEach(attribute => { if (attribute.attributeWebId === operation.attributeWebId) attribute.value = operation.after; })));
+      Promise.resolve().then(() => saveLogs(null, record.unit, record.form, APP.username || '', 'Edit', `${action} : ${operations.map(operation => `${operation.fieldName} ${operation.name}: ${JSON.stringify(operation.before)} -> ${JSON.stringify(operation.after)}`).join('; ')}`))
+        .catch(error => cfgDiagLog('warn', `Journalisation des certificats : ${error.message}`));
+    }
+    async function restoreCertifConfiguration() {
+      if (_certifColumnsBusy || !_certifColumnsProduct) return;
+      const record = certifPendingRecovery(_certifColumnsProduct.WebId);
+      if (!record || record.invalid || !window.confirm('R\u00e9tablir les valeurs AF pr\u00e9c\u00e9dant l\u2019op\u00e9ration incompl\u00e8te ? Les modifications non enregistr\u00e9es seront abandonn\u00e9es.')) return;
+      setCertifColumnsBusy(true, true);
+      let sending = false;
+      try {
+        const current = await readCertifOperationValues(record);
+        if (!certifSame(record.beforeNames, record.afterNames)) {
+          const snapshot = await readCertifConfigurationSnapshot(true);
+          const known = new Set(record.operations.map(operation => operation.attributeWebId));
+          if (snapshot.entries.some(entry => {
+            const arrays = entry.attributes.filter(attribute => ['InclusCertif2', 'InclusCertif 2', 'OrderInCertif'].includes(attribute.name));
+            return !arrays.some(attribute => isCertificateInclusionAttribute(attribute)) ||
+              !arrays.some(attribute => attribute.name === 'OrderInCertif') || arrays.some(attribute => !known.has(attribute.attributeWebId));
+          })) throw new Error('Les champs ou attributs AF ont chang\u00e9 depuis cette op\u00e9ration. Faites r\u00e9concilier les tableaux par un administrateur avant la restauration.');
+        }
+        if (!certifSame(current.product, record.beforeNames) && !certifSame(current.product, record.afterNames)) throw new Error('La liste des certificats a chang\u00e9 hors de cette op\u00e9ration. Intervention AF n\u00e9cessaire.');
+        const conflicts = record.operations.filter((operation, index) => !certifSame(current.values[index], operation.before) && !certifSame(current.values[index], operation.after));
+        if (conflicts.length) throw new Error(`Valeurs modifi\u00e9es hors de l\u2019op\u00e9ration : ${conflicts.map(operation => `${operation.fieldName} / ${operation.name}`).join(', ')}. Corrigez avec un administrateur AF, puis r\u00e9essayez.`);
+        const pending = record.operations.filter((operation, index) => !certifSame(current.values[index], operation.before));
+        sending = true; showSendingOverlay();
+        await writeCertifOperations(pending.filter(operation => operation.name !== 'Certificate'), 'before');
+        await writeCertifOperations(pending.filter(operation => operation.name === 'Certificate'), 'before');
+        const verified = await readCertifOperationValues(record);
+        if (!certifSame(verified.product, record.beforeNames) || verified.values.some((value, index) => !certifSame(value, record.operations[index].before))) throw new Error('Restauration non confirm\u00e9e par PI AF ; r\u00e9essayez.');
+        applyCertifSnapshot(await readCertifConfigurationSnapshot(true)); localStorage.removeItem(certifRecoveryKey(record.productWebId));
+        try { await saveLogs(null, record.unit, record.form, APP.username || '', 'Edit', `Restauration apr\u00e8s ${record.action}`); } catch (_) {}
+        hideSendingOverlay(); sending = false; showSendingSuccessOverlay('Configuration pr\u00e9c\u00e9dente r\u00e9tablie et v\u00e9rifi\u00e9e. Vous pouvez recommencer.');
+        } catch (error) {
+        const failureMessage = `Restauration impossible : ${error.message}`;
+        if (sending) { hideSendingOverlay(); sending = false; showSendingErrorOverlay(failureMessage); }
+        else notify(failureMessage, 'warn');
+      } finally { if (sending) hideSendingOverlay(); setCertifColumnsBusy(false); }
+    }
+
+
+    async function addCertifCertificate() {
+      if (certifEditingBlocked() || !_certifColumnsProduct) return;
+      const input = window.prompt('Nom du nouveau certificat :'); if (input === null) return;
+      const name = input.trim();
+      if (!name) { notify('Le nom du certificat ne peut pas \u00eatre vide.', 'warn'); return; }
+      if (_certifCertificateNames.some(existing => typeof existing === 'string' && existing.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        notify('Un certificat porte d\u00e9j\u00e0 ce nom.', 'warn'); return;
+      }
+      await changeCertifStructure({ name });
+    }
+    async function deleteCertifCertificate(index) {
+      if (certifEditingBlocked() || !Number.isInteger(index) || index < 0 || index >= _certifCertificateNames.length) return;
+      if (!window.confirm(`Supprimer le certificat \u00ab ${_certifCertificateNames[index]} \u00bb (index AF ${index}) et ses positions dans tous les tableaux de champs ?`)) return;
+      await changeCertifStructure({ index });
+    }
+    async function changeCertifStructure(change) {
+      if (certifEditingBlocked() || !_certifColumnsProduct) return;
+      if (certifColumnsHaveChanges()) { notify('Enregistrez ou actualisez les modifications en cours avant de modifier les types de certificats.', 'warn'); return; }
+      setCertifColumnsBusy(true, true);
+      let sending = false;
+      let certificateName = typeof change.name === 'string' ? change.name : '';
+      try {
+        const snapshot = await readCertifConfigurationSnapshot(true), problem = certifProductProblem(snapshot.productAttribute);
+        if (problem) throw new Error(problem);
+        const names = snapshot.productAttribute.value;
+        if (!certifSame(names, _certifCertificateNames)) throw new Error('La liste AF a chang\u00e9. Actualisez avant de modifier les certificats.');
+        const adding = change.name !== undefined;
+        if (adding && names.some(name => name.trim().toLocaleLowerCase() === change.name.toLocaleLowerCase())) throw new Error('Un certificat porte d\u00e9j\u00e0 ce nom.');
+        if (!adding && (!Number.isInteger(change.index) || change.index < 0 || change.index >= names.length)) throw new Error('Index du certificat invalide.');
+        if (!adding) certificateName = names[change.index];
+        const afterNames = names.slice(); if (adding) afterNames.push(change.name); else afterNames.splice(change.index, 1);
+        const operations = [], problems = [];
+        snapshot.entries.forEach(entry => {
+          const flags = entry.attributes.filter(attribute => ['InclusCertif2', 'InclusCertif 2'].includes(attribute.name)), order = entry.attributes.find(attribute => attribute.name === 'OrderInCertif');
+          if (!flags.length) problems.push(`${entry.parameter.name} : attribut d\u2019inclusion absent.`);
+          if (certifOrderArrayProblem(order)) problems.push(`${entry.parameter.name} : ${certifOrderArrayProblem(order)}`);
+          [...flags, ...(order ? [order] : [])].forEach(attribute => {
+            const isOrder = attribute.name === 'OrderInCertif', error = isOrder ? certifOrderArrayProblem(attribute) : certifBooleanArrayProblem(attribute);
+            if (error || attribute.value.length > names.length) { problems.push(`${entry.parameter.name} / ${attribute.name} : ${error || 'tableau plus long que Certificate ; corrigez PI AF avant le d\u00e9calage.'}`); return; }
+            const values = Array.from({ length: names.length }, (_, index) => isOrder ? (attribute.value[index] ?? 0) : attribute.value[index] === true);
+            if (adding) values.push(isOrder ? 0 : false); else values.splice(change.index, 1);
+            operations.push(certifOperation(attribute, values, entry.parameter.name));
+          });
+        });
+        if (problems.length) throw new Error(`Aucune \u00e9criture effectu\u00e9e. Corrigez les attributs AF : ${problems.join(' ')}`);
+        operations.push(certifOperation(snapshot.productAttribute, afterNames, _certifColumnsForm));
+        sending = true; showSendingOverlay('Mise \u00e0 jour de la configuration\u2026');
+        await persistCertifOperations(snapshot, operations, adding ? 'Ajout de certificat' : 'Suppression de certificat', afterNames);
+        applyCertifSnapshot(snapshot);
+        if (adding) _certifColumnRows.forEach(row => { row._selected = true; row._visualHighlight = true; });
+        localStorage.removeItem(certifRecoveryKey(_certifColumnsProduct.WebId));
+        const successMessage = adding
+          ? 'Certificat ajout\u00e9 avec succ\u00e8s.'
+          : `Le certificat \u00ab ${names[change.index]} \u00bb a \u00e9t\u00e9 supprim\u00e9 avec succ\u00e8s.`;
+        hideSendingOverlay(); sending = false; showSendingSuccessOverlay(successMessage);
+        } catch (error) {
+        const failureMessage = sending && change.index !== undefined
+          ? `Le certificat \u00ab ${certificateName} \u00bb n\u2019a pas pu \u00eatre supprim\u00e9. ${error.message}`
+          : `Modification impossible : ${error.message}`;
+        if (sending) { hideSendingOverlay(); sending = false; showSendingErrorOverlay(failureMessage); }
+        else notify(failureMessage, 'warn');
+      } finally { if (sending) hideSendingOverlay(); setCertifColumnsBusy(false); }
+    }
+    async function saveCertifTableColumns() {
+      if (certifEditingBlocked() || !_certifColumnsProduct) return;
+      const seeds = _certifColumnRows.filter(row => certifRowDirty(row) && row._selected);
+      if (!seeds.length) { notify('Aucune ligne modifi\u00e9e et s\u00e9lectionn\u00e9e \u00e0 enregistrer.', 'warn'); return; }
+      setCertifColumnsBusy(true);
+      let sending = true;
+      showSendingOverlay();
+      try {
+        // Let the browser paint the overlay before starting AF reads and validation.
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const groups = new Set(), groupKey = (row, index) => `${row.parameter.template}:${index}`;
+        seeds.forEach(row => [...row.changedIndexes, ...row.changedOrders].forEach(index => groups.add(groupKey(row, index))));
+        const snapshot = await readCertifConfigurationSnapshot(groups.size > 0), problem = certifProductProblem(snapshot.productAttribute);
+        if (problem) throw new Error(problem);
+        if (groups.size && snapshot.entries.some(entry => !_certifColumnRows.some(row => row.parameter.webId === entry.parameter.webId))) {
+          throw new Error('La liste des champs AF a chang\u00e9. Actualisez avant de modifier les ordres.');
+        }
+        if (!certifSame(snapshot.productAttribute.value, _certifCertificateNames)) throw new Error('La liste des certificats a chang\u00e9 dans PI AF. Actualisez avant d\u2019enregistrer.');
+        const operations = [], savedChanges = [], prospective = snapshot.entries.map(entry => ({ ...entry.parameter, attributes: entry.attributes.map(attribute => ({ ...attribute })) }));
+        _certifColumnRows.forEach(row => {
+          const entryIndex = snapshot.entries.findIndex(entry => entry.parameter.webId === row.parameter.webId);
+          if (entryIndex < 0) throw new Error(`${row.fieldName} : champ AF introuvable. Actualisez.`);
+          const entry = snapshot.entries[entryIndex], planned = prospective[entryIndex];
+          const flags = entry.attributes.find(attribute => attribute.name === 'InclusCertif2') || entry.attributes.find(attribute => attribute.name === 'InclusCertif 2');
+          const order = entry.attributes.find(attribute => attribute.name === 'OrderInCertif');
+          // Reject external changes within an affected group; merge other certificate positions from AF.
+          _certifCertificateNames.forEach((_, index) => {
+            if (groups.has(groupKey(row, index)) && ((flags?.value?.[index] === true) !== (row.originalValues[index] === true) ||
+                (order?.value?.[index] ?? 0) !== (row.originalOrders[index] ?? 0))) throw new Error(`${row.fieldName} : inclusion ou ordre modifi\u00e9 dans PI AF. Actualisez.`);
+          });
+          const inclusionIndexes = seeds.includes(row) ? [...row.changedIndexes].filter(index => groups.has(groupKey(row, index))) : [];
+          const orderIndexes = seeds.includes(row) ? [...row.changedOrders].filter(index => groups.has(groupKey(row, index))) : [];
+          [[flags, inclusionIndexes, row.values, certifBooleanArrayProblem], [order, orderIndexes, row.orders, certifOrderArrayProblem]].forEach(([attribute, indexes, values, validate]) => {
+            if (!indexes.length) return;
+            const error = validate(attribute); if (error) throw new Error(`${row.fieldName} : ${error}`);
+            const isOrder = attribute.name === 'OrderInCertif';
+            const updated = Array.from({ length: Math.max(attribute.value.length, _certifCertificateNames.length) }, (_, index) => isOrder ? (attribute.value[index] ?? 0) : attribute.value[index] === true);
+            indexes.forEach(index => { updated[index] = values[index]; });
+            planned.attributes.find(item => item.attributeWebId === attribute.attributeWebId).value = updated;
+            operations.push(certifOperation(attribute, updated, row.fieldName, indexes)); savedChanges.push({ row, isOrder, indexes });
+          });
+          if (seeds.includes(row) && row.nameDirty) {
+            const attribute = entry.attributes.find(item => item.name === 'NameInCertificate'), error = certifNameProblem(attribute);
+            if (error) throw new Error(`${row.fieldName} : ${error}`);
+            if (attribute.value !== row.originalNameValue && attribute.value !== row.nameValue) throw new Error(`${row.fieldName} : libell\u00e9 modifi\u00e9 dans PI AF. Actualisez.`);
+            operations.push(certifOperation(attribute, row.nameValue, row.fieldName)); savedChanges.push({ row, name: true });
+          }
+        });
+        // Validate the final state, with separate 1..N sequences for metadata and analysis.
+        _certifCertificateNames.forEach((_, index) => ['MetadataParameterTemplate', 'ParameterTemplate'].forEach(template => {
+          if (groups.has(`${template}:${index}`)) sortCertificateGroup(prospective.filter(parameter => parameter.template === template), index);
+        }));
+        await persistCertifOperations(snapshot, operations, 'Configuration des certificats', _certifCertificateNames.slice());
+        savedChanges.forEach(change => { if (change.name) change.row.nameDirty = false;
+          else change.indexes.forEach(index => (change.isOrder ? change.row.changedOrders : change.row.changedIndexes).delete(index)); });
+        applyCertifSnapshot(snapshot, true);
+        localStorage.removeItem(certifRecoveryKey(_certifColumnsProduct.WebId));
+        const successMessage = 'La configuration a \u00e9t\u00e9 enregistr\u00e9e et v\u00e9rifi\u00e9e avec succ\u00e8s. Les ordres des \u00e9l\u00e9ments concern\u00e9s ont \u00e9t\u00e9 ajust\u00e9s automatiquement puis enregistr\u00e9s ensemble.';
+        hideSendingOverlay(); sending = false; showSendingSuccessOverlay(successMessage);
+      } catch (error) {
+        const failureMessage = `Enregistrement impossible : ${error.message}`;
+        if (sending) { hideSendingOverlay(); sending = false; showSendingErrorOverlay(failureMessage); }
+        else notify(failureMessage, 'warn');
+      } finally { if (sending) hideSendingOverlay(); setCertifColumnsBusy(false); }
+    }
+    window.addEventListener('storage', event => {
+      if (_certifColumnsProduct && event.key === certifRecoveryKey(_certifColumnsProduct.WebId)) renderCertifTableColumnsRows();
+    });
+
+
 
     function nav(pid, el) {
       if (pid === 'config' && !ROLES[APP.role]?.isAdmin) {
@@ -12926,6 +13220,44 @@ async function loadFormStructure(formWebId) {
       }, 1100);
     }
 
+    function resetEntryPage(button) {
+      const page = button.closest('.page');
+      if (!page) return;
+
+      const formName = page.dataset.form || APP.currentForm;
+      const fieldAlerts = formName ? APP.PagefieldAlert?.[formName] : null;
+      if (fieldAlerts) {
+        Object.keys(fieldAlerts).forEach(field => { fieldAlerts[field] = false; });
+      }
+
+      page.querySelectorAll('input, select, textarea').forEach(control => {
+        if (control.type === 'button' || control.type === 'submit' || control.type === 'reset') return;
+        const isValidationResult = control.type === 'radio' &&
+          (control.name === 'validation' || control.name.startsWith('validation_') || control.getAttribute('attributeName') === 'validation');
+        if (control.id === 'f-date' || control.id === 'f-time' || isValidationResult) {
+          control.classList.remove('err');
+          return;
+        }
+        if (control.type === 'checkbox' || control.type === 'radio') {
+          control.checked = false;
+        } else if (control.tagName === 'SELECT') {
+          control.selectedIndex = 0;
+        } else {
+          control.value = '';
+        }
+        control.classList.remove('err');
+      });
+
+      page.querySelectorAll('.fg-err.show, .alert.show').forEach(element => element.classList.remove('show'));
+      page.querySelectorAll('.lmt-exceed, .lmt-active, .lmt-threshold').forEach(element => element.classList.remove('lmt-exceed', 'lmt-active', 'lmt-threshold'));
+      page.querySelectorAll('.lmt-ind').forEach(element => { element.className = 'lmt-ind'; });
+      page.querySelectorAll('.fc-computed').forEach(element => { element.value = ''; });
+      const inProgressRadio = page.querySelector(
+        'input[type="radio"][name="validation"][value="2"], input[type="radio"][name^="validation_"][value="2"][attributeName="validation"]'
+      );
+      if (inProgressRadio) inProgressRadio.checked = true;
+    }
+
     function resetForm() {
       clearErrs();
       ['f-lot', 'f-mass', 'f-remarks', 'f-vessel', 'f-tonnage', 'f-order', 'f-icp-remarks'].forEach(id => { document.getElementById(id).value = ''; });
@@ -13480,8 +13812,107 @@ async function loadFormStructure(formWebId) {
     }
 
     /* ── Certificate of Analysis ── */
-    function exportCert() {
-        saveLogs(null,APP.currentUnit,APP.currentForm,APP.username,"Generate","User Generated Analysis Certificate");
+    function isCertificateInclusionAttribute(attribute) {
+        return attribute.name === 'InclusCertif2' || attribute.name === 'InclusCertif 2';
+    }
+
+    function sortCertificateGroup(parameters, certificateIndex) {
+      const included = parameters.filter(parameter => {
+        const attribute = parameter.attributes?.find(item => item.name === 'InclusCertif2') || parameter.attributes?.find(item => item.name === 'InclusCertif 2');
+        return !certifBooleanArrayProblem(attribute) && attribute.value[certificateIndex] === true;
+      });
+      const positions = new Set();
+      included.forEach(parameter => {
+        const attribute = parameter.attributes?.find(item => item.name === 'OrderInCertif');
+        const problem = certifOrderArrayProblem(attribute), value = attribute?.value?.[certificateIndex];
+        if (problem || !Number.isInteger(value) || value < 1 || value > included.length || positions.has(value)) {
+          const category = parameter.template === 'MetadataParameterTemplate' ? 'm\u00e9tadonn\u00e9es' : 'analyses';
+          throw new Error(`${parameter.name} (${category}) : ordre absent, invalide ou en double pour le certificat (index ${certificateIndex}). Ouvrez Configuration des certificats et enregistrez les ordres r\u00e9ajust\u00e9s avant de g\u00e9n\u00e9rer.`);
+        }
+        positions.add(value);
+      });
+      return included.sort((a, b) => a.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex] - b.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex]);
+    }
+    function getCertificateParameters(formModel, certificateIndex) {
+      if (!Number.isInteger(certificateIndex) || certificateIndex < 0) return [];
+      const parameters = (formModel?.sections || []).flatMap(section => section.parameters || []);
+      return ['MetadataParameterTemplate', 'ParameterTemplate'].flatMap(template => sortCertificateGroup(parameters.filter(parameter => parameter.template === template), certificateIndex));
+    }
+
+    async function readCurrentCertificateNames(form) {
+        const resources = await certifReadLists({
+            product: `${CONFIG.WEBAPIURL}/elements/${form.WebId}/attributes?nameFilter=Certificate&selectedFields=Items.Name;Items.WebId;Items.Type;Items.Links.Value;Links.Next`
+        });
+        const descriptor = resources.product.find(attribute => attribute.Name === 'Certificate');
+        if (!descriptor) throw new Error('Attribut Certificate introuvable dans PI AF.');
+        const values = await certifConfigurationBatch({
+            certificate: { Method: 'GET', Resource: descriptor.Links?.Value || `${CONFIG.WEBAPIURL}/streams/${descriptor.WebId}/value` }
+        });
+        const attribute = certifAttributeFromAF(descriptor, certifBatchContent(values, 'certificate'));
+        const problem = certifProductProblem(attribute);
+        if (problem) throw new Error(problem);
+        form.Attributes ||= {};
+        form.Attributes.Certificate = attribute.value.slice();
+        return attribute.value.slice();
+    }
+
+    async function exportCert(selectedIndex) {
+        const unitName = APP.currentUnit;
+        const formName = APP.currentForm;
+        const form = APP.Forms?.[unitName]?.find(item => item.Name === formName);
+        if (certifPendingRecovery(form?.WebId)) {
+            closeCert();
+            notify('Configuration des certificats incompl\u00e8te : r\u00e9tablissez l\u2019op\u00e9ration depuis la configuration avant de g\u00e9n\u00e9rer.', 'warn');
+            return;
+        }
+        const select = document.getElementById('cert-type-select');
+        const sameProduct = select.dataset.product === form?.WebId;
+        const previousIndex = sameProduct ? select.value : '';
+        let certificates;
+        try {
+            // Refresh from PI AF whenever the certificate dialog opens; retain this fresh list
+            // for dropdown changes so changing certificate type does not issue extra requests.
+            certificates = selectedIndex !== undefined && sameProduct && select.dataset.certificateNames
+                ? JSON.parse(select.dataset.certificateNames)
+                : await readCurrentCertificateNames(form);
+        } catch (error) {
+            closeCert();
+            console.error('Unable to load current certificate types:', error);
+            notify('Impossible de charger la liste actuelle des certificats depuis PI AF.', 'warn');
+            return;
+        }
+        if (APP.currentUnit !== unitName || APP.currentForm !== formName) return;
+        select.replaceChildren();
+        select.dataset.product = form?.WebId || '';
+        select.dataset.certificateNames = JSON.stringify(certificates);
+        // Keep the original AF positions, including gaps and duplicate names.
+        if (Array.isArray(certificates)) {
+            certificates.forEach((name, index) => {
+                if (typeof name !== 'string' || !name.trim()) return;
+                select.add(new Option(name, String(index)));
+            });
+        }
+        if (!select.options.length) {
+            closeCert();
+            notify('Aucun certificat configuré pour ce produit.', 'warn');
+            return;
+        }
+        const requestedIndex = selectedIndex === undefined ? previousIndex : String(selectedIndex);
+        const option = Array.from(select.options).find(item => item.value === requestedIndex);
+        select.value = option ? option.value : select.options[0].value;
+        const certificateIndex = Number(select.value);
+
+        let formModel;
+        try {
+            formModel = await ensureFormStructureLoaded(unitName, formName);
+        } catch (error) {
+            closeCert();
+            console.error('Unable to load certificate configuration:', error);
+            notify('Impossible de charger la configuration du certificat.', 'warn');
+            return;
+        }
+        if (APP.currentUnit !== unitName || APP.currentForm !== formName ||
+            select.value !== String(certificateIndex)) return;
         //----------------------------------------
         // Get records for current form
         //----------------------------------------
@@ -13497,7 +13928,7 @@ async function loadFormStructure(formWebId) {
         // Find selected or latest validated record
         //----------------------------------------
 
-        const rec = APP.selectedRecord;
+        let rec = APP.selectedRecord;
 
         if (!rec || rec.validation !== 1) {
 
@@ -13514,47 +13945,38 @@ async function loadFormStructure(formWebId) {
         //----------------------------------------
         // Populate certificate
         //----------------------------------------
-        document.getElementById("cert-title").textContent = `Certificat d'Analyse ${APP.currentForm}`;
-        document.getElementById("cert-lot").textContent =
-            rec.values["N°Lot"] ?? "—";
-
-        document.getElementById("cert-date").textContent =
-            rec.date;
-
-        document.getElementById("cert-time").textContent =
-            rec.time;
-
-        document.getElementById("cert-op").textContent =
-            rec.values["Opérateur"] ?? "—";
-
-        document.getElementById("cert-prodcode").textContent =
-            rec.values["Code du Produit"] ?? "—";
-
-        document.getElementById("cert-bac").textContent =
-            rec.values["Type de Stockage"] ?? "—";
-
-        document.getElementById("cert-conc").textContent =
-            rec.values["Concentration"] ?? "—";
-
-        document.getElementById("cert-vessel").textContent =
-            rec.values["Nom Navire"] ?? "—";
-
-        document.getElementById("cert-tonnage").textContent =
-            rec.values["Tonnage"]
-                ? rec.values["Tonnage"] + " MT"
-                : "—";
-
-        document.getElementById("cert-order").textContent =
-            rec.values["N° Commande"] ?? "—";
-
-        document.getElementById("cert-analyst-sig").textContent =
-            rec.values["Opérateur"] ?? "—";
-
-        document.getElementById("cert-sign-date").textContent =
-            rec.date;
+        let certificateParameters;
+        try { certificateParameters = getCertificateParameters(formModel, certificateIndex); }
+        catch (error) { closeCert(); notify(error.message, 'warn'); return; }
+        saveLogs(null,APP.currentUnit,APP.currentForm,APP.username,"Generate",`User Generated Analysis Certificate: ${certificates[certificateIndex]}`);
+        document.getElementById("cert-title").textContent = `Analysis Certificate - ${APP.currentForm}`;
+        const metadataBody = document.getElementById("cert-metadata-body");
+        metadataBody.replaceChildren();
+        // The entry date is always shown, independently of AF metadata inclusion.
+        const entryDate = String(rec.date || getParisDateTime(rec.timestamp)?.date || '')
+            .split(/[T\s]/)[0] || '—';
+        const entryDateRow = document.createElement("tr");
+        entryDateRow.innerHTML = `
+            <td style="padding:5px 0;color:#64748b;width:40%;text-align:left">Date</td>
+            <td id="cert-entry-date" style="font-family:monospace;text-align:left">${esc(entryDate)}</td>
+        `;
+        metadataBody.appendChild(entryDateRow);
+        certificateParameters.filter(parameter => parameter.template === "MetadataParameterTemplate")
+            .forEach(parameter => {
+                const label = parameter.attributes?.find(attribute => attribute.name === "NameInCertificate")?.value ||
+                    APP.NamesInCertificate[formName]?.[parameter.name] ||
+                    parameter.attributes?.find(attribute => attribute.name === "Nom")?.value || parameter.name;
+                const value = rec.values[parameter.name];
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td style="padding:5px 0;color:#64748b;width:40%;text-align:left">${esc(label)}</td>
+                    <td style="font-family:monospace;text-align:left">${esc(value ?? "—")}</td>
+                `;
+                metadataBody.appendChild(row);
+            });
 
         document.getElementById("cert-print-ts").textContent =
-            "Généré le " + nowIso();
+            "Generated on " + nowIso();
 
         //----------------------------------------
         // Build analysis table
@@ -13565,10 +13987,10 @@ async function loadFormStructure(formWebId) {
 
         tbody.innerHTML = "";
 
-        const cols =
-            APP.CertifTableRows?.[APP.currentForm] || [];
+        const cols = certificateParameters.filter(parameter => parameter.template !== "MetadataParameterTemplate");
 
-        cols.forEach(parameter => {
+        cols.forEach(parameterModel => {
+            const parameter = parameterModel.name;
 
             const value =
                 rec.values[parameter];
@@ -13584,34 +14006,21 @@ async function loadFormStructure(formWebId) {
             // Configuration
             //------------------------------------
 
-            const cfg = APP.alertConfigs.find(c =>
+            const cfg = (APP.alertConfigs || []).find(c =>
             c.parameterName === parameter &&
             c.unitName === APP.currentUnit &&
-            c.formname === APP.currentForm);
+            c.formname === APP.currentForm) || {};
             const page = document.getElementById(`page-${APP.currentForm}`);
             const VC2 = page?.querySelector(`input[attributeName="VC2 ${parameter}"]`);
             const VC1 = page?.querySelector(`input[attributeName="VC1 ${parameter}"]`);
             const VS = page?.querySelector(`input[attributeName="${parameter}"]`);
             let hasdescription = false;
-            let row;
-            if (VC2) {
-              const spanText = VC2.nextElementSibling.textContent;
-              cfg.uom = spanText;
-              row = VC2.closest("tr");
-
-              
-            }
-            else if (VC1) {
-              const spanText = VC1.nextElementSibling.textContent;
-              cfg.uom = spanText;
-              row = VC1.closest("tr");
-
-            }
-            else if (VS) {
-              const spanText = VS.nextElementSibling.textContent;
-              cfg.uom = spanText;
-              row = VS.closest("tr");
-            }
+            const control = VC2 || VC1 || VS;
+            const uomName = VC2 ? 'UOM2' : VC1 ? 'UOM1' : 'UOM';
+            // Metadata controls may have no adjacent unit span.
+            cfg.uom = control?.nextElementSibling?.textContent ??
+                parameterModel?.attributes?.find(attribute => attribute.name === uomName)?.value ?? cfg.uom;
+            const row = control?.closest("tr");
 
             if(row){
               const tipSpan = row.querySelector(".tip-btn");
@@ -13644,11 +14053,10 @@ async function loadFormStructure(formWebId) {
                 tr.classList.add(css);
 
             tr.innerHTML = `
-                <td>${APP.NamesInCertificate[APP.currentForm]?.[parameter]}</td>
+                <td>${esc(APP.NamesInCertificate[APP.currentForm]?.[parameter] || parameter)}</td>
                 <td>${value}</td>
                 <td>${cfg?.uom ?? "—"}</td>
                 ${cfg?.loLoValue ===0 && cfg?.hiHiValue === 99 ? `<td>—</td>` : `<td>${cfg?.loLoValue} - ${cfg?.hiHiValue ?? "—"}</td>`}
-                <td>${cfg?.TargetValue ?? "—"}</td>
             `;
 
             tbody.appendChild(tr);
@@ -13691,24 +14099,45 @@ async function loadFormStructure(formWebId) {
     }
 
     function printCert() {
-      const certHtml = document.getElementById('cert-doc').innerHTML;
+      const source = document.getElementById('cert-doc');
+      const certificate = source.cloneNode(true);
+      // Reuse document styling; the print copy fills A4 instead of retaining the preview card.
+      const sourceElements = [source, ...source.querySelectorAll('*')];
+      const printElements = [certificate, ...certificate.querySelectorAll('*')];
+      const properties = ['font-family', 'font-size', 'font-weight', 'font-style',
+        'line-height', 'letter-spacing', 'color', 'background-color', 'text-align',
+        'vertical-align', 'padding', 'border-top', 'border-right', 'border-bottom',
+        'border-left', 'border-radius', 'box-shadow'];
+      sourceElements.forEach((element, index) => {
+        const styles = getComputedStyle(element);
+        properties.forEach(property => {
+          printElements[index].style.setProperty(property, styles.getPropertyValue(property));
+        });
+      });
+      certificate.style.width = '100%';
+      certificate.style.minHeight = '0';
+      certificate.style.margin = '0';
+      certificate.style.padding = '0';
+      certificate.style.border = 'none';
+      certificate.style.borderRadius = '0';
+      certificate.style.boxShadow = 'none';
       const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) return;
+      win.onafterprint = () => {
+        win.close();
+      };
       win.document.write(`<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <title>Certificat d'Analyse</title>
+  <base href="${esc(document.baseURI)}"/>
+  <title>${esc(document.getElementById('cert-title').textContent)}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    @page { size: A4 portrait; margin: 15mm; }
-    html, body {
-        width: 210mm;
-        min-height: 297mm;
-    }
+    /* Only the print window uses an A4 sheet; zero margins suppress browser labels. */
+    @page { size: A4 portrait; margin: 0; }
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      font-size: 12px;
-      color: #1a2535;
+        width: 210mm;
       background: #fff;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -13716,36 +14145,46 @@ async function loadFormStructure(formWebId) {
     
     @media print {
       #print-btn { display: none !important; }
-      body { margin: 0; padding: 0; }
-    }
-    .cert-wrapper {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 32px 40px;
+      body { margin: 0; }
     }
     table { border-collapse: collapse; }
-    td    { vertical-align: top; text-align: center;}
+    /* Status colors belong to the application preview only. */
+    #cert-icp-body tr, #cert-icp-body td, #cert-icp-body td * {
+      background: transparent !important;
+      color: #1a2535 !important;
+      box-shadow: none !important;
+    }
 
-    table, tr, td {page-break-inside: avoid;}
+    tr, td {page-break-inside: avoid;}
   </style>
 </head>
 <body>
-  
-  <div class="cert-wrapper">
-    ${certHtml}
+  <div id="cert-print-sheet" style="width:210mm;padding:10mm;background:#fff">
+    ${certificate.outerHTML}
   </div>
 </body>
 </html>`);
       win.document.close();
+      // Start explicitly: document.write can replace the popup's load handler.
+      // A slow logo or font must not prevent the print dialog from opening.
+      const printWhenReady = async () => {
+        let timeout;
+        try {
+          await Promise.race([
+            Promise.all([
+              win.document.fonts?.ready,
+              ...Array.from(win.document.images, image => image.decode().catch(() => {}))
+            ]),
+            new Promise(resolve => { timeout = setTimeout(resolve, 3000); })
+          ]);
+        } finally {
+          clearTimeout(timeout);
+        }
+        if (win.closed) return;
       win.focus();
-      win.onload = () => {
-        setTimeout(() => {
           win.print();
-        }, 500);
       };
-      win.onafterprint = () => {
-        win.close();
-      };
+      printWhenReady().catch(error => console.error('Unable to print certificate:', error));
     };
 
     /* ── renderTable: updates the session history table on the Data Entry page
