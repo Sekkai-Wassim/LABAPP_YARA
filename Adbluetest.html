@@ -7079,7 +7079,6 @@ async function GetSecurityAccess() {
           type="date"
           class="fc"
           id="f-date"
-          oninput="afficherJourAnnee(this)"
           onkeydown="return false" onpaste="return false" ondrop="return false">
 
         <div class="fg-err" id="err-date">
@@ -12198,18 +12197,26 @@ async function loadFormStructure(formWebId) {
        DATE CHANGE
     ══════════════════════════════════════════════════════ */
     function afficherJourAnnee(champDate) {
-        const sortie = champDate.closest('.fg2')?.querySelector('[data-jour-annee]');
+        const sortie = champDate.closest('.fg2')
+            ?.querySelector('[data-jour-annee]');
+
         if (!sortie) return;
 
-        const date = champDate.valueAsDate;
-        if (!date) {
-          sortie.value = '—';
-          return;
-        }
+        const aujourdHui = new Date();
 
-        const premierJanvier = new Date(date);
-        premierJanvier.setUTCMonth(0, 1);
-        sortie.value = String(1 + (date - premierJanvier) / 86_400_000);
+        const dateDuJour = Date.UTC(
+            aujourdHui.getFullYear(),
+            aujourdHui.getMonth(),
+            aujourdHui.getDate()
+        );
+
+        const premierJanvier = Date.UTC(
+            aujourdHui.getFullYear(), 0, 1
+        );
+
+        sortie.value = String(
+            1 + (dateDuJour - premierJanvier) / 86400000
+        );
 }
     
     function onDateChange() {
