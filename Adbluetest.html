@@ -661,6 +661,16 @@
       gap: 14px;
     }
 
+    .fg2.ligne-date-heure {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 4.5rem;
+      align-items: start;
+    }
+
+    .ligne-date-heure [data-jour-annee] {
+      text-align: center;
+    }
+
     .fg3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -2868,6 +2878,22 @@
       max-width: 100px;
     }
 
+    .hist-tbl td.hc-val:has(> .hc-vc1) {
+      padding-left: 0;
+      padding-right: 0;
+   }
+
+  /* Deuxième valeur : même fond et même couleur que le reste de la cellule. */
+    .hist-tbl .hc-vc1 {
+      margin: 0 0 4px;
+      padding: 0 0 4px;
+      border-top: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: inherit;
+      text-align: center;
+    }
+
     /* ══ COLOUR DEGRADATION SYSTEM ══
    Each ICP cell gets a background colour based on:
    - Position relative to threshold (threshMax)
@@ -3318,6 +3344,13 @@
 
     #cert-area.show {
       display: block;
+    }
+
+    #cert-doc {
+      height: 1018px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Print header (hidden normally) */
@@ -5282,10 +5315,10 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
                     </div>
                   </div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#1a2535;letter-spacing:-1px" id="cert-title">Analysis Certificate</div>
-                <div style="font-size:11px;color:#64748b;margin-top:4px;font-family:monospace">Certificate of Analysis
-                </div>
-                <div
+                <div style="font-size:28px;font-weight:800;color:#1a2535;letter-spacing:-1px" id="cert-title">Certificate of Analysis</div>
+               
+                
+                <div id="cert-badge"
                   style="display:inline-block;margin-top:10px;padding:4px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;font-size:12px;font-weight:700;color:#15803d">
                   ✓ APPROVED — COMPLIANT
                 </div>
@@ -5330,13 +5363,14 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
 
               <!-- Electronic authorization -->
               <div
-                style="margin-top:36px;padding-top:24px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;color:#64748b">
+                style="margin-top:auto;padding-top:24px;border-top:1px solid #e2e8f0;text-align:center;font-size:10px;color:#64748b">
                 This certificate was created electronically and has been verified and authorized.
               </div>
 
               <!-- Footer -->
               <div
-                style="margin-top:28px;padding-top:16px;border-top:1px dashed #e2e8f0;display:flex;justify-content:flex-end;align-items:center">
+                style="margin-top:28px;padding-top:16px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:9px;color:#94a3b8;font-family:monospace" id="cert-form-name">—</div>
                 <div style="font-size:9px;color:#94a3b8;font-family:monospace" id="cert-print-ts">—</div>
               </div>
             </div>
@@ -5498,7 +5532,7 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
           <span id="cfg-required-save-status" style="font-size:11px;color:var(--text-muted)"></span>
         </div>
         <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:11px;color:#1e40af">
-          Définissez si chaque champ est obligatoire. Les modifications sont enregistrées dans l'attribut PI AF <strong>Obligatoire</strong> du champ.
+          Définissez si chaque champ est obligatoire et s'il fait partie de la spécification produit. Les modifications sont enregistrées dans les attributs PI AF <strong>Obligatoire</strong> et <strong>Spec</strong> du champ.
         </div>
         <div class="tbl-scroll-wrap">
           <table class="dt" style="font-size:12px;width:100%">
@@ -5506,7 +5540,8 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
               <th style="width:36px;text-align:center"><input type="checkbox" title="Tout sélectionner / désélectionner" style="width:15px;height:15px;cursor:pointer" onchange="cfgToggleAllRequired(this.checked)"></th>
               <th>Section</th>
               <th>Champ</th>
-              <th style="width:180px">Obligatoire</th>
+              <th style="width:120px;text-align:center">Obligatoire</th>
+              <th style="width:120px;text-align:center">Spécifications</th>
             </tr></thead>
             <tbody id="cfg-required-body"></tbody>
           </table>
@@ -5726,6 +5761,36 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
         nextInput.select();
     }});
 
+    function getHistoryCalculatedFields(unitName, formName) {
+    const fields = new Map();
+
+    const formulaire = APP.Forms?.[unitName]?.find(f => f.Name === formName);
+
+    if (formulaire?.Attributes?.ComposedHisto !== true) {
+      return fields;
+    }
+
+    const form = APP.pageNametoData?.[unitName]?.[formName];
+
+    for (const section of form?.sections ?? []) {
+        for (const parameter of section.parameters) {
+            if (parameter.template === "MetadataParameterTemplate") continue;
+
+            const attributes = parameter.attributes ?? [];
+            const hasAttribute = name =>
+                attributes.some(attr => attr.name === name && !attr.IsExcluded);
+
+            if (!hasAttribute("Valeur Calculée")) continue;
+
+            fields.set(parameter.name, [
+                { key: "vc1", attributeName: "Valeur Calculée" }
+            ]);
+        }
+    }
+
+    return fields;
+}
+
     async function mapPIToRecords(unitName, formName, startTime = "*-2y", endTime = "*") {
 
     //----------------------------------------
@@ -5854,6 +5919,7 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
     const recordedRequestMap = {};
 
     let requestId = 1;
+    const calculatedFields = getHistoryCalculatedFields(unitName, formName);
 
     Object.entries(attributeData).forEach(([batchId, response]) => {
 
@@ -5861,6 +5927,29 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
             return;
 
         const parameterInfo = attributeRequestMap[batchId];
+
+        const slots = calculatedFields.get(parameterInfo.parameterName) ?? [];
+
+for (const { key, attributeName } of slots) {
+    const attribute = response.Content.Items.find(attr => attr.Name === attributeName);
+    const recordedUrl = attribute?.Links?.RecordedData;
+    if (!recordedUrl) continue;
+
+    recordedBatch[requestId] = {
+        Method: "GET",
+        Resource:
+            `${recordedUrl}?startTime=${encodeURIComponent(startTime)}` +
+            `&endTime=${encodeURIComponent(endTime)}`
+    };
+
+    recordedRequestMap[requestId] = {
+        kind: "historyCalculated",
+        parameterName: parameterInfo.parameterName,
+        key
+    };
+
+    requestId++;
+}
 
         const histoValue = response.Content.Items.find(attr =>
             attr.Name === "Histo Value" || attr.Name ==="tag"
@@ -5945,6 +6034,7 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
             return;
 
         const parameterInfo = recordedRequestMap[batchId];
+        if (parameterInfo.kind === "historyCalculated") return;
 
         console.log({
           parameter: parameterInfo.parameterName,
@@ -6024,6 +6114,27 @@ C5.9 22 5 21.1 5 20V6M9 6V4C9 2.9 9.9 2 11 2H13C14.1 2 15 2.9 15 4V6M10 11V17M14
     // Convert to array
     //----------------------------------------
     console.log('recordsbefore filter', recordsMap);
+
+    for (const [batchId, info] of Object.entries(recordedRequestMap)) {
+    if (info.kind !== "historyCalculated") continue;
+
+    const response = recordedData[batchId];
+    if (response?.Status !== 200) continue;
+
+    for (const item of response.Content?.Items ?? []) {
+        const record = recordsMap[item.Timestamp];
+        const value = item.Value;
+
+        if (!record || value == null || value === "" || typeof value === "object") {
+            continue;
+        }
+
+        record.calculatedValues ??= Object.create(null);
+        record.calculatedValues[info.parameterName] ??= {};
+        record.calculatedValues[info.parameterName][info.key] = value;
+    }
+}
+
     const records = Object.values(recordsMap)
     .filter(record => record.validation ==2 || Object.keys(record.values || {}).length > 3);
 
@@ -6674,11 +6785,13 @@ async function GetSecurityAccess() {
               nav(formName, instance);
         APP.currentForm = formName;
         APP.currentUnit = unitName;
-        let now = new Date();
+        //let now = new Date();
         let page = document.getElementById(`page-${formName}`);
         if (page) {
-          page.querySelector("#f-date").value = now.toISOString().split("T")[0];
-          page.querySelector("#f-time").value = now.toTimeString().slice(0, 8);
+          const champDate = page.querySelector('#f-date');
+            champDate.value = "";
+            afficherJourAnnee(champDate);
+          page.querySelector("#f-time").value = "";
           const loading = page.querySelector(".entry-form-loading");
           loading?.classList.add("show");
           try {
@@ -6958,7 +7071,7 @@ async function GetSecurityAccess() {
       </span>
     </div>
 
-    <div class="fg2">
+    <div class="fg2 ligne-date-heure">
 
       <div class="fg">
         <div class="fg-row">
@@ -6973,7 +7086,6 @@ async function GetSecurityAccess() {
           type="date"
           class="fc"
           id="f-date"
-          oninput="onDateChange()"
           onkeydown="return false" onpaste="return false" ondrop="return false">
 
         <div class="fg-err" id="err-date">
@@ -7002,6 +7114,13 @@ async function GetSecurityAccess() {
         </div>
       </div>
 
+      <div class="fg">
+  <div class="fg-row">
+    <span class="fg-lbl" title="Jour de l’année (1 à 366)">J.A.</span>
+  </div>
+  <output class="fc" data-jour-annee aria-label="Jour de l’année"
+          style="display:block">—</output>
+</div>
     </div>
   `;
 
@@ -7511,6 +7630,8 @@ async function GetSecurityAccess() {
     const cols =
         APP.HistoTableCols?.[formName] || [];
     
+    const calculatedFields = getHistoryCalculatedFields(unitName, formName);
+    
     records.forEach((record, index) => {
       console.log("The length of record:", Object.keys(record.values).length);
 
@@ -7540,11 +7661,12 @@ async function GetSecurityAccess() {
             console.log("Certificate button:", btn);
 
             if (btn) {
-                const validation =
-                    record.validation ?? record.values.Validation;
-                    console.log("Validation value:", validation);
-
-                btn.disabled = validation !== 1;
+                const formModel = APP.pageNametoData?.[APP.currentUnit]?.[APP.currentForm];
+                const status = getCertStatus(record, formModel, APP.currentUnit, APP.currentForm);
+                btn.disabled = !status.canGenerate;
+                btn.title = status.canGenerate
+                    ? (status.approved ? 'Certificat (lot Conforme)' : 'Certificat sans badge (lot non entièrement conforme)')
+                    : 'Hors spécification : ' + status.failures.join(', ');
             }
 
         });
@@ -7589,11 +7711,25 @@ async function GetSecurityAccess() {
             td = document.createElement("td");
             td.classList.add("hc-val");
 
+            function ajouterCelluleHistorique() {
+                    const vc1 = record.calculatedValues?.[parameter]?.vc1;
+
+                    if (calculatedFields.has(parameter) && vc1 != null && vc1 !== "") {
+                        const ligneVC1 = document.createElement("div");
+                        ligneVC1.className = "hc-vc1";
+                        //ligneVC1.textContent = `${vc1}`;
+                        ligneVC1.textContent = Number(vc1).toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false });
+                        td.prepend(ligneVC1);
+                    }
+
+                    tr.appendChild(td);
+                }
+
             let rawValue = record.values[parameter];
 
             if (rawValue == null || rawValue === "") {
                 td.textContent = "-";
-                tr.appendChild(td);
+                ajouterCelluleHistorique();
                 return;
             }
             
@@ -7603,7 +7739,7 @@ async function GetSecurityAccess() {
                 // PI indique explicitement qu'il n'y a pas de donnée
                 if (rawValue.Name === "No Data") {
                     td.textContent = "-";
-                    tr.appendChild(td);
+                    ajouterCelluleHistorique();
                     return;
                 }
 
@@ -7631,7 +7767,7 @@ async function GetSecurityAccess() {
 
             td.innerHTML = `${rawValue}${deltaTag}`;
 
-            tr.appendChild(td);
+            ajouterCelluleHistorique();
 
         });
 
@@ -9104,7 +9240,7 @@ async function loadFormStructure(formWebId) {
           parameter.attributes.forEach(attr => {
 
             if (
-              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate" || isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif"
+              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate" || isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif" || attr.name === "Spec"
             ) {
 
               limitBatch[batchIndex] = {
@@ -11399,6 +11535,10 @@ async function loadFormStructure(formWebId) {
 
       //Get the vales of the form
         const values = Getformdata(`page-${APP.currentForm}`);
+        if (!values["f-date"]?.value || !values["f-time"]?.value) {
+              alert("Veuillez renseigner la date et l'heure de l'analyse.");
+              return;
+          }
         APP.FormData[APP.currentForm] = values; // Store the form data
         console.log("See the APP from presend:", APP);
         const validationValue = values.validation?.value;
@@ -12393,6 +12533,29 @@ async function loadFormStructure(formWebId) {
     /* ══════════════════════════════════════════════════════
        DATE CHANGE
     ══════════════════════════════════════════════════════ */
+    function afficherJourAnnee(champDate) {
+        const sortie = champDate.closest('.fg2')
+            ?.querySelector('[data-jour-annee]');
+
+        if (!sortie) return;
+
+        const aujourdHui = new Date();
+
+        const dateDuJour = Date.UTC(
+            aujourdHui.getFullYear(),
+            aujourdHui.getMonth(),
+            aujourdHui.getDate()
+        );
+
+        const premierJanvier = Date.UTC(
+            aujourdHui.getFullYear(), 0, 1
+        );
+
+        sortie.value = String(
+            1 + (dateDuJour - premierJanvier) / 86400000
+        );
+}
+    
     function onDateChange() {
       const raw = document.getElementById('f-date').value;
       if (!raw) { ['f-doy', 'f-quarter', 'f-week'].forEach(id => { document.getElementById(id).value = ''; }); updateQChips(null); updatePreview(); return; }
@@ -13230,7 +13393,7 @@ async function loadFormStructure(formWebId) {
         if (control.type === 'button' || control.type === 'submit' || control.type === 'reset') return;
         const isValidationResult = control.type === 'radio' &&
           (control.name === 'validation' || control.name.startsWith('validation_') || control.getAttribute('attributeName') === 'validation');
-        if (control.id === 'f-date' || control.id === 'f-time' || isValidationResult) {
+        if (isValidationResult) {
           control.classList.remove('err');
           return;
         }
@@ -13252,6 +13415,10 @@ async function loadFormStructure(formWebId) {
         'input[type="radio"][name="validation"][value="2"], input[type="radio"][name^="validation_"][value="2"][attributeName="validation"]'
       );
       if (inProgressRadio) inProgressRadio.checked = true;
+      const champDate = page.querySelector('#f-date');
+      if (champDate) {
+        afficherJourAnnee(champDate);
+      }
     }
 
     function resetForm() {
@@ -13259,8 +13426,8 @@ async function loadFormStructure(formWebId) {
       ['f-lot', 'f-mass', 'f-remarks', 'f-vessel', 'f-tonnage', 'f-order', 'f-icp-remarks'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('f-prodcode').value = '';
       document.querySelectorAll('input[name=bac],input[name=conc],input[name=validation]').forEach(r => r.checked = false);
-      document.getElementById('f-date').value = localDate();
-      document.getElementById('f-time').value = localTime();
+      document.getElementById('f-date').value = '';
+      document.getElementById('f-time').value = '';
       onDateChange();
       // Reset LMT
       LMT_FIELDS.forEach(f => {
@@ -13812,22 +13979,32 @@ async function loadFormStructure(formWebId) {
         return attribute.name === 'InclusCertif2' || attribute.name === 'InclusCertif 2';
     }
 
-    function sortCertificateGroup(parameters, certificateIndex) {
-      const included = parameters.filter(parameter => {
-        const attribute = parameter.attributes?.find(item => item.name === 'InclusCertif2') || parameter.attributes?.find(item => item.name === 'InclusCertif 2');
-        return !certifBooleanArrayProblem(attribute) && attribute.value[certificateIndex] === true;
+    const SPEC_FAIL_CLASSES = ['cell-crit'];
+
+    function getSpecParameters(formModel) {
+        return (formModel?.sections || []).flatMap(section => section.parameters || [])
+            .filter(p => p.attributes?.find(a => a.name === 'Spec')?.value === true)
+            .map(p => p.name);
+    }
+
+    function getSpecFailures(rec, formModel, unitName, formName){
+       return getSpecParameters(formModel).filter(name => {
+        const value = rec?.values?.[name];
+        if (value === undefined || value === null || value === '') return true;   // spec non mesurée → bloque
+        const cfg = (APP.alertConfigs || []).find(c =>
+          c.parameterName === name && c.unitName === unitName && c.formname === formName);
+        return SPEC_FAIL_CLASSES.includes(histCellClass(unitName, formName, value, cfg));
       });
-      const positions = new Set();
-      included.forEach(parameter => {
-        const attribute = parameter.attributes?.find(item => item.name === 'OrderInCertif');
-        const problem = certifOrderArrayProblem(attribute), value = attribute?.value?.[certificateIndex];
-        if (problem || !Number.isInteger(value) || value < 1 || value > included.length || positions.has(value)) {
-          const category = parameter.template === 'MetadataParameterTemplate' ? 'm\u00e9tadonn\u00e9es' : 'analyses';
-          throw new Error(`${parameter.name} (${category}) : ordre absent, invalide ou en double pour le certificat (index ${certificateIndex}). Ouvrez Configuration des certificats et enregistrez les ordres r\u00e9ajust\u00e9s avant de g\u00e9n\u00e9rer.`);
-        }
-        positions.add(value);
-      });
-      return included.sort((a, b) => a.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex] - b.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex]);
+    }
+
+    
+    function getCertStatus(rec, formModel, unitName, formName) {
+      const failures = getSpecFailures(rec, formModel, unitName, formName);
+      return {
+        canGenerate: !!rec && failures.length === 0,                       // spec produit OK
+        approved:    (rec?.validation ?? rec?.values?.Validation) === 1,    // lot complet conforme → badge
+        failures 
+      };
     }
     function getCertificateParameters(formModel, certificateIndex) {
       if (!Number.isInteger(certificateIndex) || certificateIndex < 0) return [];
@@ -13924,8 +14101,15 @@ async function loadFormStructure(formWebId) {
         // Find selected or latest validated record
         //----------------------------------------
 
-        let rec = APP.selectedRecord;
+        let rec = APP.selectedRecord ||
+            records.find(r => getCertStatus(r, formModel, unitName, formName).canGenerate);
+        const certStatus = getCertStatus(rec, formModel, unitName, formName);
 
+        if (!certStatus.canGenerate){
+          notify(rec ? "Hors spécification : " + certStatus.failures.join(", ") : "Aucun lot conforme à la spécification.", "warn");
+          return;
+        }
+/*
         if (!rec || rec.validation !== 1) {
 
             rec = APP.records[APP.currentUnit][APP.currentForm]
@@ -13936,16 +14120,14 @@ async function loadFormStructure(formWebId) {
       if (!rec) {
             notify("Aucun lot Conforme disponible.","warn");
             return;
-        }
+        }*/
 
         //----------------------------------------
         // Populate certificate
         //----------------------------------------
-        let certificateParameters;
-        try { certificateParameters = getCertificateParameters(formModel, certificateIndex); }
-        catch (error) { closeCert(); notify(error.message, 'warn'); return; }
         saveLogs(null,APP.currentUnit,APP.currentForm,APP.username,"Generate",`User Generated Analysis Certificate: ${certificates[certificateIndex]}`);
-        document.getElementById("cert-title").textContent = `Analysis Certificate - ${APP.currentForm}`;
+        // document.getElementById("cert-title").textContent = `Certificate of Analysis - ${APP.currentForm}`;
+        const certificateParameters = getCertificateParameters(formModel, certificateIndex);
         const metadataBody = document.getElementById("cert-metadata-body");
         metadataBody.replaceChildren();
         // The entry date is always shown, independently of AF metadata inclusion.
@@ -13971,6 +14153,8 @@ async function loadFormStructure(formWebId) {
                 metadataBody.appendChild(row);
             });
 
+        document.getElementById("cert-form-name").textContent = formName;
+        document.getElementById("cert-badge").style.display = certStatus.approved ? "inline-block" : "none";
         document.getElementById("cert-print-ts").textContent =
             "Generated on " + nowIso();
 
@@ -14152,6 +14336,11 @@ async function loadFormStructure(formWebId) {
     }
 
     tr, td {page-break-inside: avoid;}
+    #cert-print-sheet > #cert-doc {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 276mm !important;
+    }
   </style>
 </head>
 <body>
@@ -15458,12 +15647,19 @@ async function cfgEnsureUomCache(cardId) {
             const obligatory = (parameter.attributes || []).find(attr => attr.name === 'Obligatoire') || parameter.formulas?.Obligatoire;
             const rawValue = obligatory?.value;
             const isRequired = rawValue === true || rawValue === 1 || String(rawValue).toLowerCase() === 'true';
+            const specAttr = (parameter.attributes || []).find(attr => attr.name === 'Spec');
+            const isSpec = specAttr?.value === true || String(specAttr?.value).toLowerCase() === 'true';
             _requiredRows.push({
               paramName: parameter.name,
               sectionName: formSection.name,
               required: isRequired,
+              spec: isSpec,
+              _origRequired: isRequired,
+              _origSpec: isSpec,
               _attribute: obligatory || null,
               _attributeWebId: obligatory?.attributeWebId || '',
+              _specAttribute: specAttr || null,
+              _specWebId: specAttr?.attributeWebId || '',
               _dirty: false,
               _selected: false
             });
@@ -15484,7 +15680,7 @@ async function cfgEnsureUomCache(cardId) {
       if (count) count.textContent = `${_requiredRows.length} champ(s) · ${dirty || selected} ${dirty ? 'modifié(s)' : 'sélectionné(s)'}`;
 
       if (!_requiredRows.length) {
-        body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-faint);padding:20px">Aucun champ trouvé pour ce formulaire.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-faint);padding:20px">Aucun champ trouvé pour ce formulaire.</td></tr>';
         return;
       }
 
@@ -15493,13 +15689,15 @@ async function cfgEnsureUomCache(cardId) {
         (sections[row.sectionName] ||= []).push({ row, index });
       });
       body.innerHTML = Object.entries(sections).map(([sectionName, entries]) => `
-        <tr style="background:var(--surface-2,#f1f5f9)"><td colspan="4" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--cyan);padding:8px 10px;border-bottom:1px solid var(--border)">${esc(sectionName)}</td></tr>
+        <tr style="background:var(--surface-2,#f1f5f9)"><td colspan="5" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--cyan);padding:8px 10px;border-bottom:1px solid var(--border)">${esc(sectionName)}</td></tr>
         ${entries.map(({ row, index }) => `
           <tr ${row._dirty ? 'style="background:#fffbeb"' : ''}>
             <td style="text-align:center;width:36px"><input type="checkbox" ${row._selected ? 'checked' : ''} onchange="cfgToggleRequiredSelect(${index}, this.checked)" style="width:15px;height:15px;cursor:pointer"></td>
             <td>${esc(row.sectionName)}</td>
             <td style="font-weight:700;color:var(--cyan)">${esc(row.paramName)}${row._dirty ? '<span style="font-size:9px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:3px;padding:1px 5px;margin-left:4px">modifié</span>' : ''}</td>
-            <td><select class="fc" style="font-size:12px;height:32px;width:150px" ${row._attributeWebId ? '' : 'disabled'} onchange="cfgUpdateRequiredField(${index}, this.value)"><option value="true" ${row.required ? 'selected' : ''}>True</option><option value="false" ${!row.required ? 'selected' : ''}>False</option></select>${row._attributeWebId ? '' : '<div style="font-size:9px;color:var(--warn);margin-top:3px">Attribut Obligatoire absent</div>'}</td>
+            
+            <td style="text-align:center"><input type="checkbox" ${row.required ? 'checked' : ''} ${row._attributeWebId ? '' : 'disabled'} onchange="cfgUpdateRequiredField(${index}, this.checked)" style="width:16px;height:16px;cursor:pointer">${row._attributeWebId ? '' : '<div style="font-size:9px;color:var(--warn);margin-top:3px">Attribut Obligatoire absent</div>'}</td>
+            <td style="text-align:center"><input type="checkbox" ${row.spec ? 'checked' : ''} ${row._specWebId ? '' : 'disabled'} onchange="cfgUpdateSpecField(${index}, this.checked)" style="width:16px;height:16px;cursor:pointer">${row._specWebId ? '' : '<div style="font-size:9px;color:var(--warn);margin-top:3px">Attribut Spec absent</div>'}</td>
           </tr>`).join('')}`).join('');
     }
 
@@ -15513,14 +15711,23 @@ async function cfgEnsureUomCache(cardId) {
       cfgRenderRequiredRows();
     }
 
+    function cfgRequiredRowDirty(row) {
+      return row.required !== row._origRequired || row.spec !== row._origSpec;
+    }
+
     function cfgUpdateRequiredField(index, value) {
       const row = _requiredRows[index];
       if (!row) return;
-      const required = value === 'true';
-      if (!row._dirty) row._original = row.required;
-      row.required = required;
-      row._dirty = row.required !== row._original;
-      if (!row._dirty) delete row._original;
+      row.required = value === true;
+      row._dirty = cfgRequiredRowDirty(row);
+      cfgRenderRequiredRows();
+    }
+
+    function cfgUpdateSpecField(index, value) {
+      const row = _requiredRows[index];
+      if (!row) return;
+      row.spec = value === true;
+      row._dirty = cfgRequiredRowDirty(row);
       cfgRenderRequiredRows();
     }
 
@@ -15537,16 +15744,22 @@ async function cfgEnsureUomCache(cardId) {
       status.textContent = '⏳ Sauvegarde en cours…';
       status.style.color = 'var(--text-muted)';
       const results = await Promise.all(toSave.map(async row => {
+        // On n'écrit que l'attribut (ou les deux) réellement modifié
+        const writes = [];
+        if (row.required !== row._origRequired) writes.push(['Obligatoire', row._attributeWebId, row.required]);
+        if (row.spec !== row._origSpec)         writes.push(['Spec', row._specWebId, row.spec]);
         try {
-          const response = await fetch(`${PI.base}/streams/${row._attributeWebId}/value`, {
+          for (const [label, webId, value] of writes) {
+            const response = await fetch(`${PI.base}/streams/${webId}/value`, {
             method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ Value: row.required })
+              body: JSON.stringify({ Value: value })
           });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            if (!response.ok) throw new Error(`${label} HTTP ${response.status}`);
+          }
           return { row, ok: true };
         } catch (error) {
-          cfgDiagLog('err', `Obligatoire ${row.paramName}: ${error.message}`);
+          cfgDiagLog('err', `${row.paramName}: ${error.message}`);
           return { row, ok: false };
         }
       }));
@@ -15555,15 +15768,20 @@ async function cfgEnsureUomCache(cardId) {
 
       // Build a human-readable changes summary BEFORE updating row-originals
       const formatBool = v => (v ? 'True' : 'False');
-      const changes = succeeded.map(({ row }) =>
-        `${row.paramName} (${formatBool(row._original)}) -> ${row.paramName} (${formatBool(row.required)})`
-      ).join('; ');
+      const changes = succeeded.map(({ row }) => {
+        const parts = [];
+        if (row.required !== row._origRequired) parts.push(`Obligatoire ${formatBool(row._origRequired)} -> ${formatBool(row.required)}`);
+        if (row.spec !== row._origSpec)         parts.push(`Spec ${formatBool(row._origSpec)} -> ${formatBool(row.spec)}`);
+        return `${row.paramName} (${parts.join(', ')})`;
+      }).join('; ');
 
       succeeded.forEach(({ row }) => {
         row._dirty = false;
         row._selected = false;
-        delete row._original;
+        row._origRequired = row.required;
+        row._origSpec = row.spec;
         if (row._attribute) row._attribute.value = row.required;
+        if (row._specAttribute) row._specAttribute.value = row.spec;
         const formRequired = APP.ParametreObligatoire[_currentRequiredForm] ||= {};
         if (row.required) formRequired[row.paramName] = true;
         else delete formRequired[row.paramName];
