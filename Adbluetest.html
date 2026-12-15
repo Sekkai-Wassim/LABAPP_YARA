@@ -9961,9 +9961,7 @@ async function loadFormStructure(formWebId) {
                     Propriété / Paramètre
                   </th>
 
-                  <th>
-                    Seuil
-                  </th>
+                  <!-- <th>Seuil</th> -->
 
                   <th>
                     Valeur lue
@@ -10093,9 +10091,7 @@ async function loadFormStructure(formWebId) {
                   a => a.name === "NameInCertificate"
                 );
 
-              if (seuil && Obligatoire.value === true) {
-                  APP.ParametreObligatoire[pageName]["Seuil " +parameter.name] = true;
-              }
+              // Seuil is hidden from data entry and is not required.
 
               if (Obligatoire && Obligatoire.type == "Boolean") {
                 const obligatoireValue = Obligatoire.value;
@@ -10206,7 +10202,7 @@ async function loadFormStructure(formWebId) {
 
             <!-- SEUIL -->
             
-            <td>
+            <!-- <td>
 
               ${seuil
                   ? `
@@ -10222,7 +10218,7 @@ async function loadFormStructure(formWebId) {
                   : "-"
                 }
 
-            </td>
+            </td> -->
 
             <!-- VALEUR SAISIE -->
             
