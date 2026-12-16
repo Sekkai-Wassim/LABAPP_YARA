@@ -7665,8 +7665,10 @@ async function GetSecurityAccess() {
                 const status = getCertStatus(record, formModel, APP.currentUnit, APP.currentForm);
                 btn.disabled = !status.canGenerate;
                 btn.title = status.canGenerate
-                    ? (status.approved ? 'Certificat (lot Conforme)' : 'Certificat sans badge (lot non entièrement conforme)')
-                    : 'Hors spécification : ' + status.failures.join(', ');
+                    //? (status.approved ? 'Certificat (lot Conforme)' : 'Certificat sans badge (lot non entièrement conforme)')
+                    //: 'Hors spécification : ' + status.failures.join(', ');
+                    ? "Générer le certificat pour ce lot"
+                    : "Sélectionner un enregistrement";
             }
 
         });
@@ -14001,11 +14003,31 @@ async function loadFormStructure(formWebId) {
     function getCertStatus(rec, formModel, unitName, formName) {
       const failures = getSpecFailures(rec, formModel, unitName, formName);
       return {
-        canGenerate: !!rec && failures.length === 0,                       // spec produit OK
-        approved:    (rec?.validation ?? rec?.values?.Validation) === 1,    // lot complet conforme → badge
+        canGenerate: !!rec,                      
+        //approved:    normalizeHistoryValidationValue(rec?.validation ?? rec?.values?.Validation) === 1 && failures.length === 0,    // lot complet conforme → badge
+        approved: (rec?.validation ?? rec?.values?.Validation) === 1,
         failures 
       };
     }
+
+    function sortCertificateGroup(parameters, certificateIndex) {
+      const included = parameters.filter(parameter => {
+        const attribute = parameter.attributes?.find(item => item.name === 'InclusCertif2') || parameter.attributes?.find(item => item.name === 'InclusCertif 2');
+        return !certifBooleanArrayProblem(attribute) && attribute.value[certificateIndex] === true;
+      });
+      const positions = new Set();
+      included.forEach(parameter => {
+        const attribute = parameter.attributes?.find(item => item.name === 'OrderInCertif');
+        const problem = certifOrderArrayProblem(attribute), value = attribute?.value?.[certificateIndex];
+        if (problem || !Number.isInteger(value) || value < 1 || value > included.length || positions.has(value)) {
+          const category = parameter.template === 'MetadataParameterTemplate' ? 'm\u00e9tadonn\u00e9es' : 'analyses';
+          throw new Error(`${parameter.name} (${category}) : ordre absent, invalide ou en double pour le certificat (index ${certificateIndex}). Ouvrez Configuration des certificats et enregistrez les ordres r\u00e9ajust\u00e9s avant de g\u00e9n\u00e9rer.`);
+        }
+        positions.add(value);
+      });
+      return included.sort((a, b) => a.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex] - b.attributes.find(item => item.name === 'OrderInCertif').value[certificateIndex]);
+    }
+
     function getCertificateParameters(formModel, certificateIndex) {
       if (!Number.isInteger(certificateIndex) || certificateIndex < 0) return [];
       const parameters = (formModel?.sections || []).flatMap(section => section.parameters || []);
@@ -14100,7 +14122,7 @@ async function loadFormStructure(formWebId) {
         //----------------------------------------
         // Find selected or latest validated record
         //----------------------------------------
-
+/*
         let rec = APP.selectedRecord ||
             records.find(r => getCertStatus(r, formModel, unitName, formName).canGenerate);
         const certStatus = getCertStatus(rec, formModel, unitName, formName);
@@ -14108,9 +14130,18 @@ async function loadFormStructure(formWebId) {
         if (!certStatus.canGenerate){
           notify(rec ? "Hors spécification : " + certStatus.failures.join(", ") : "Aucun lot conforme à la spécification.", "warn");
           return;
+        }*/
+
+        const rec = records.find(r => r === APP.selectedRecord);
+
+        if (!rec) {
+            notify("Aucun lot sélectionné.", "warn");
+            return;
         }
-/*
-        if (!rec || rec.validation !== 1) {
+
+        const CertStatus = getCertStatus(rec, formModel, unitName, formName);
+
+        /*if (!rec || rec.validation !== 1) {
 
             rec = APP.records[APP.currentUnit][APP.currentForm]
                 .find(r => r.validation === 1);
@@ -14154,7 +14185,7 @@ async function loadFormStructure(formWebId) {
             });
 
         document.getElementById("cert-form-name").textContent = formName;
-        document.getElementById("cert-badge").style.display = certStatus.approved ? "inline-block" : "none";
+        document.getElementById("cert-badge").style.display = CertStatus.approved ? "inline-block" : "none";
         document.getElementById("cert-print-ts").textContent =
             "Generated on " + nowIso();
 
