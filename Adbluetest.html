@@ -7818,7 +7818,7 @@ async function GetSecurityAccess() {
 
 }
 
-    async function triggerAnalysisRecalculation(win, timestamp) {
+    async function triggerAnalysisRecalculation(win, timestamp, formScope = null) {
 
     const doc = win.document;
 
@@ -7828,8 +7828,9 @@ async function GetSecurityAccess() {
         // 1. GET ELEMENT PATHS FROM THE POPUP FORM
         // ============================================================
 
+        const scope = formScope || doc;
         const elements = [
-            ...doc.querySelectorAll('input[path]')
+            ...scope.querySelectorAll('input[path]')
         ];
 
         const elementPaths = [];
@@ -11574,16 +11575,39 @@ async function loadFormStructure(formWebId) {
 
     async function sendAllValuesBatch2(pagename) {
       showSendingOverlay();
-      const container = document.getElementById(`page-${APP.currentForm}`);
+      const unitName = APP.currentUnit;
+      const formName = APP.currentForm;
+      const container = document.getElementById(`page-${formName}`);
     
       //Get the vales of the form
-      const values = APP.FormData[APP.currentForm];
+      const values = APP.FormData[formName];
       console.log(values);
 
       const batch = {};
       const dateValue = values['f-date'].value;
       const timeValue = values['f-time'].value;
       const timestamp = buildTimestamp(dateValue, timeValue);
+      const timestampMs = Date.parse(timestamp);
+      // The history page is loaded on demand, so the latest saved timestamp
+      // may not be in APP.records yet. Load the form's PI history before
+      // comparing timestamps; this does not open or render the history page.
+      if (!Array.isArray(APP.records?.[unitName]?.[formName])) {
+        await mapPIToRecords(unitName, formName);
+      }
+      const historyRecords = APP.records?.[unitName]?.[formName] || [];
+      const loadedLatestMs = historyRecords.reduce((latest, record) => {
+        const recordMs = Date.parse(record.timestamp);
+        return Number.isFinite(recordMs) ? Math.max(latest, recordMs) : latest;
+      }, Number.NEGATIVE_INFINITY);
+      const submittedLatestValue = Date.parse(
+        APP.latestSubmittedTimestamps?.[unitName]?.[formName]
+      );
+      const submittedLatestMs = Number.isFinite(submittedLatestValue)
+        ? submittedLatestValue
+        : Number.NEGATIVE_INFINITY;
+      const latestKnownMs = Math.max(loadedLatestMs, submittedLatestMs);
+      const isHistoricalEntry = Number.isFinite(timestampMs) &&
+        Number.isFinite(latestKnownMs) && timestampMs < latestKnownMs;
 
       console.log("timestamp:", timestamp);
       console.log("dateValue:", dateValue);
@@ -11668,6 +11692,33 @@ async function loadFormStructure(formWebId) {
             showPartialSuccessOverlay();
           } else {
           showSendingSuccessOverlay();
+          }
+
+          APP.latestSubmittedTimestamps ||= {};
+          APP.latestSubmittedTimestamps[unitName] ||= {};
+          const previousSubmittedValue = Date.parse(
+            APP.latestSubmittedTimestamps[unitName][formName]
+          );
+          if (!Number.isFinite(previousSubmittedValue) || timestampMs > previousSubmittedValue) {
+            APP.latestSubmittedTimestamps[unitName][formName] = timestamp;
+          }
+
+          if (isHistoricalEntry) {
+            const recalculation = await triggerAnalysisRecalculation(
+              window,
+              timestamp,
+              container
+            );
+
+            if (!recalculation.success) {
+              console.warn('Historical AF analysis recalculation failed:', recalculation);
+              notify('Entry saved, but the Histo analysis could not be recalculated.', 'warn');
+            }
+
+            const historyPage = [...document.querySelectorAll('.page[data-unit][data-form]')]
+              .find(page => page.dataset.unit === unitName && page.dataset.form === formName);
+            const refreshButton = historyPage?.querySelector('[onclick*="refreshHistory"]');
+            if (refreshButton) await refreshHistory(refreshButton);
           }
           
           await saveLogs(timestamp,APP.currentUnit, APP.currentForm, APP.username,"Add" ,"Formulaire envoyé avec succès");
