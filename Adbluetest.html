@@ -3199,6 +3199,14 @@
       line-height: 1.15;
     }
 
+    .input-description {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 3px;
+    margin-left: 4px;
+    font-style: italic;
+}
+
 
 
     /* ── PDF / Print styles ── */
@@ -3668,6 +3676,14 @@
       color:var(--text-faint);
       margin-left:4px;
     }
+
+    td div span.input-description {
+    position: absolute;
+    font-size: 9px;
+    color: var(--text-faint);
+    margin-left: 4px;
+    font-style: italic;
+}
 
      td div span.lmt-range{
       font-size:9px;
@@ -7107,7 +7123,7 @@ async function GetSecurityAccess() {
           class="fc"
           id="f-time"
           step="1"
-          onkeydown="return false" onpaste="return false" ondrop="return false">
+          onpaste="return false" ondrop="return false">
 
         <div class="fg-err" id="err-time">
           Heure requise.
@@ -9242,7 +9258,7 @@ async function loadFormStructure(formWebId) {
           parameter.attributes.forEach(attr => {
 
             if (
-              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate" || isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif" || attr.name === "Spec"
+              attr.name === "Target"|| attr.name === "Hi" ||attr.name === "HiHi" || attr.name === "LoLo"|| attr.name === "Maximum" || /^CalcFormula\d+$/i.test(attr.name) || attr.name === "UOM" || attr.name === "UOM1" || attr.name === "UOM2" || attr.name === "AlertField" || attr.name === "ordre" ||attr.name === "Histo" || attr.name === "InclusCertif"|| attr.name === "Obligatoire" || attr.name === "NameInCertificate" || isCertificateInclusionAttribute(attr) || attr.name === "OrderInCertif" || attr.name === "Spec" || attr.name === "DefaultValue" || attr.name === "DescriptionSaisie"
             ) {
 
               limitBatch[batchIndex] = {
@@ -9881,6 +9897,19 @@ async function loadFormStructure(formWebId) {
         }
 
         else if (inputType === "Value"){
+
+          const defaultValue = parameter.attributes.find(
+                a => a.name === "DefaultValue"
+            )?.value;
+
+            const rawDefault = String(defaultValue ?? "")
+                .trim()
+                .replace(",", ".");
+
+            const initialValue =
+                rawDefault !== "" && Number.isFinite(Number(rawDefault))
+                    ? Number(rawDefault)
+                    : "";
           
           controlHtml = `
               <input
@@ -9889,6 +9918,8 @@ async function loadFormStructure(formWebId) {
                 id="${tag?.pointWebId || ''}"
                 data-url="${tag?.valueUrl || ''}"
                 attributename="${parameter.name}"
+                value="${initialValue}"
+                data-default-value="${initialValue}"
                 oninput="refreshAll(this.closest('.page'))"
                 >
             `;
@@ -10160,6 +10191,11 @@ async function loadFormStructure(formWebId) {
                   a => a.name === "Valeur Saisie"
                 );
 
+              const DescriptionSaisie =
+                parameter.attributes.find(
+                  a => a.name === "DescriptionSaisie"
+                )?.value?.trim() || "";
+
               const calc1 =
                 parameter.attributes.find(
                   a => a.name === "Valeur Calculée"
@@ -10389,6 +10425,7 @@ async function loadFormStructure(formWebId) {
                   : "-"
                 }
               </div>
+              ${DescriptionSaisie ? `<div><span class ="input-description">${esc(DescriptionSaisie)}</span></div>` : ''}
             </td>
             
             <!-- CALC 1 -->
@@ -13404,7 +13441,7 @@ async function loadFormStructure(formWebId) {
         } else if (control.tagName === 'SELECT') {
           control.selectedIndex = 0;
         } else {
-          control.value = '';
+          control.value = control.dataset.defaultValue ?? '';
         }
         control.classList.remove('err');
       });
